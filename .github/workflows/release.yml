@@ -56,7 +56,7 @@ jobs:
           if ! flutter build apk --release --verbose > ../build.log 2>&1; then
             echo "build_failed=true" >> $GITHUB_OUTPUT
             echo "error_log<<EOF" >> $GITHUB_OUTPUT
-            tail -n 120 ../build.log >> $GITHUB_OUTPUT
+            grep -E "FAILURE|Error:|exception|Caused by:|What went wrong:" -B 2 -A 8 ../build.log | head -n 120 || tail -n 100 ../build.log >> $GITHUB_OUTPUT
             echo "EOF" >> $GITHUB_OUTPUT
             exit 1
           fi
