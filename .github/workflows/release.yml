@@ -1,0 +1,84 @@
+name: Build & Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Tag de la release (ej. v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build & Release Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          cd mobile_app
+          flutter pub get
+
+      - name: Run Flutter Tests
+        run: |
+          cd mobile_app
+          flutter test
+
+      - name: Build Android APK (Release)
+        run: |
+          cd mobile_app
+          flutter build apk --release
+
+      - name: Prepare APK Asset
+        run: |
+          cp mobile_app/build/app/outputs/flutter-apk/app-release.apk smartcare-geotracker-v1.0.0.apk
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag_name || github.ref_name }}
+          name: SmartCare & GeoTracker Release ${{ github.event.inputs.tag_name || github.ref_name }}
+          draft: false
+          prerelease: false
+          body: |
+            ## SmartCare & GeoTracker v1.0.0 - Versión Móvil Android
+
+            Plataforma de Teleasistencia, Rastreo Georreferenciado en Tiempo Real y Detección Temprana de Incidentes IoT.
+
+            ### 📦 Descarga directa para tu celular Android:
+            - **[smartcare-geotracker-v1.0.0.apk](https://github.com/${{ github.repository }}/releases/download/${{ github.event.inputs.tag_name || github.ref_name }}/smartcare-geotracker-v1.0.0.apk)**
+
+            ---
+
+            ### 📱 Pasos para instalar en tu celular:
+            1. Descarga el archivo `.apk` directamente en tu teléfono desde el enlace superior.
+            2. Abre la notificación de descarga o busca el archivo en la carpeta **Descargas** de tu celular.
+            3. Si el sistema te lo solicita, activa el permiso para **"Instalar aplicaciones de fuentes desconocidas"** para tu navegador o explorador de archivos.
+            4. Presiona **Instalar** y luego **Abrir**.
+            5. En la primera pantalla, selecciona el rol que deseas probar:
+               - **"Soy la persona que recibe apoyo"** (Nodo Sensor móvil con monitoreo, detección de caídas y botón SOS).
+               - **"Soy familiar o cuidador"** (Panel con mapa en tiempo real, geocercas y recepción de alarmas).
+          files: smartcare-geotracker-v1.0.0.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
