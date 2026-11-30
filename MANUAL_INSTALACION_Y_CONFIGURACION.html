@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual de Instalación y Configuración — SmartCare & GeoTracker</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.5;
+    color: #1E293B;
+    background-color: #FFFFFF;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px 20px;
+  }
+  
+  /* Cabecera formal */
+  .header-card {
+    border-bottom: 2px solid #0F172A;
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+  .doc-badge {
+    display: inline-block;
+    font-size: 8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    background-color: #F1F5F9;
+    color: #0F172A;
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  h1 {
+    font-size: 19pt;
+    font-weight: 800;
+    color: #0F172A;
+    margin: 4px 0 6px 0;
+    letter-spacing: -0.5px;
+  }
+  .doc-sub {
+    font-size: 11pt;
+    color: #1E3A8A;
+    margin: 0 0 14px 0;
+    font-weight: 500;
+  }
+  
+  /* Tabla de metadatos */
+  .meta-grid {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 9pt;
+    margin-bottom: 20px;
+  }
+  .meta-grid td {
+    padding: 6px 12px;
+    border: 1px solid #E2E8F0;
+    vertical-align: top;
+  }
+  .meta-label {
+    font-weight: 600;
+    color: #475569;
+    width: 120px;
+  }
+  
+  /* Títulos y secciones */
+  h2 {
+    font-size: 12.5pt;
+    font-weight: 700;
+    color: #0F172A;
+    border-bottom: 1px solid #E2E8F0;
+    padding-bottom: 4px;
+    margin-top: 26px;
+    margin-bottom: 10px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 10.5pt;
+    font-weight: 600;
+    color: #1E3A8A;
+    margin-top: 16px;
+    margin-bottom: 6px;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 0 0 8px 0;
+    text-align: justify;
+  }
+  ul, ol {
+    margin: 0 0 10px 0;
+    padding-left: 20px;
+  }
+  li {
+    margin-bottom: 4px;
+  }
+  
+  /* Código y bloques de comando */
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+    font-size: 8.5pt;
+    background-color: #F1F5F9;
+    color: #0F172A;
+    padding: 1px 4px;
+    border-radius: 3px;
+    border: 1px solid #E2E8F0;
+  }
+  pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+    font-size: 8.5pt;
+    line-height: 1.4;
+    background-color: #0F172A;
+    color: #F8FAFC;
+    padding: 10px 14px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 6px 0 12px 0;
+    page-break-inside: avoid;
+  }
+  pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+    border: none;
+    font-size: inherit;
+  }
+  
+  /* Tablas técnicas formales */
+  table.tech-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 14px 0;
+    font-size: 8.5pt;
+    page-break-inside: avoid;
+  }
+  table.tech-table th, table.tech-table td {
+    border: 1px solid #CBD5E1;
+    padding: 5px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.tech-table th {
+    background-color: #F1F5F9;
+    color: #0F172A;
+    font-weight: 700;
+  }
+  
+  /* Cajas de notas y advertencias */
+  .callout {
+    border-left: 4px solid #1E3A8A;
+    background-color: #F8FAFC;
+    padding: 8px 12px;
+    border-radius: 0 4px 4px 0;
+    margin: 10px 0;
+    font-size: 8.5pt;
+    page-break-inside: avoid;
+  }
+  .callout-title {
+    font-weight: 700;
+    color: #1E3A8A;
+    margin-bottom: 2px;
+  }
+
+  /* Pie de página */
+  .footer {
+    border-top: 1px solid #E2E8F0;
+    padding-top: 10px;
+    margin-top: 30px;
+    font-size: 8pt;
+    color: #64748B;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  @media print {
+    body { padding: 0; max-width: 100%; font-size: 9.5pt; }
+    pre { background-color: #F8FAFC; color: #0F172A; border: 1px solid #CBD5E1; }
+    h2 { page-break-after: avoid; }
+    .header-card { margin-top: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header-card">
+  <div class="doc-badge">DOCUMENTO TÉCNICO DE INSTALACIÓN Y CONFIGURACIÓN</div>
+  <h1>SmartCare &amp; GeoTracker</h1>
+  <div class="doc-sub">Sistema Móvil IoT de Teleasistencia, Rastreo Georreferenciado en Tiempo Real y Detección Temprana de Incidentes</div>
+  
+  <table class="meta-grid">
+    <tr>
+      <td class="meta-label">Versión:</td>
+      <td><strong>1.0.0 (Release de Producción)</strong></td>
+      <td class="meta-label">Fecha:</td>
+      <td>Noviembre 2026</td>
+    </tr>
+    <tr>
+      <td class="meta-label">Equipo de Desarrollo:</td>
+      <td>Marco Antonio Ponce de León Aguilar · Claudia Asunción Contreras Mamani · Emerson Danny Mendoza Hilasaca</td>
+      <td class="meta-label">Repositorio:</td>
+      <td><code>github.com/MendozaEmerson/smartcare_geotracker</code></td>
+    </tr>
+  </table>
+</div>
+
+<h2>1. Punto de Partida y Obtención del Proyecto</h2>
+<p>El proyecto puede desplegarse a partir de dos puntos de entrada equivalentes. Se recomienda el uso del repositorio remoto en GitHub para contar con el historial de versiones consolidado.</p>
+
+<h3>Método A: Clonación desde el Repositorio Oficial en GitHub (Recomendado)</h3>
+<pre><code>git clone https://github.com/MendozaEmerson/smartcare_geotracker.git
+cd smartcare_geotracker</code></pre>
+
+<h3>Método B: Descompresión de Archivo Empaquetado (.ZIP)</h3>
+<p>Descomprima el archivo <code>SmartCare_GeoTracker_Proyecto_Completo.zip</code> en un directorio local de su preferencia y acceda a la carpeta raíz descomprimida mediante consola:</p>
+<pre><code>cd SmartCare_GeoTracker_Proyecto_Completo\smartcare_geotracker</code></pre>
+
+<p><strong>Estructura Verificada del Repositorio:</strong></p>
+<pre><code>smartcare_geotracker/
+├── mobile_app/                  # Aplicación móvil Flutter (Nodo Sensor y Cuidador)
+├── backend/                     # Configuraciones de Broker Mosquitto y reglas Firestore
+├── esp32_firmware/              # Firmware C++ para microcontrolador ESP32
+└── documentation/               # Manuales técnicos y documentación arquitectónica</code></pre>
+
+<h2>2. Requisitos Previos y Matriz de Compatibilidad</h2>
+<p>Asegúrese de que su máquina de desarrollo cumpla con las versiones mínimas certificadas:</p>
+
+<table class="tech-table">
+  <thead>
+    <tr>
+      <th>Componente</th>
+      <th>Versión Mínima</th>
+      <th>Versión Recomendada</th>
+      <th>Función en el Sistema</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Flutter SDK</strong></td>
+      <td>3.19.0</td>
+      <td>3.22.x o superior</td>
+      <td>Framework base para la aplicación móvil</td>
+    </tr>
+    <tr>
+      <td><strong>Dart SDK</strong></td>
+      <td>3.3.0</td>
+      <td>3.4.x (integrado en Flutter)</td>
+      <td>Lenguaje fuertemente tipado de desarrollo</td>
+    </tr>
+    <tr>
+      <td><strong>Java JDK</strong></td>
+      <td>OpenJDK 11</td>
+      <td>OpenJDK 17 (LTS)</td>
+      <td>Compilación del subsistema Gradle en Android</td>
+    </tr>
+    <tr>
+      <td><strong>Android SDK Platform</strong></td>
+      <td>API 24 (Android 7.0)</td>
+      <td>API 34 (Android 14)</td>
+      <td>Compatibilidad con servicios nativos de sensores y GNSS</td>
+    </tr>
+    <tr>
+      <td><strong>Android Build Tools</strong></td>
+      <td>30.0.3</td>
+      <td>34.0.0</td>
+      <td>Empaquetado de ejecutables APK</td>
+    </tr>
+    <tr>
+      <td><strong>Git</strong></td>
+      <td>2.30.0</td>
+      <td>2.44.x o superior</td>
+      <td>Gestión y sincronización de código fuente</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Dispositivos de Destino:</strong> Se requieren dos smartphones con sistema operativo Android (físicos o un físico más un emulador AVD), equipados con acelerómetro MEMS y receptor GNSS activo.</p>
+
+<h2>3. Preparación del Entorno en la Máquina Host</h2>
+<p>Ejecute el comando de diagnóstico general en la terminal:</p>
+<pre><code>flutter doctor -v</code></pre>
+<p>Todos los componentes principales (Flutter, Android toolchain y dispositivos conectados) deben figurar en estado aprobado. Si existen licencias pendientes, acéptelas ejecutando <code>flutter doctor --android-licenses</code>.</p>
+
+<div class="callout">
+  <div class="callout-title">[OPTIMIZACIÓN TÉCNICA GRADLE]</div>
+  Si el proyecto se almacena en una unidad de disco distinta a la del SDK (por ejemplo, unidad D: frente a unidad C:), el archivo <code>mobile_app/android/gradle.properties</code> ya incorpora la propiedad <code>kotlin.incremental=false</code> para prevenir errores de compilación por diferentes raíces.
+</div>
+
+<h2>4. Instalación de Dependencias y Validación Unitaria</h2>
+<p>Ingrese al directorio de la aplicación móvil e instale las bibliotecas declaradas:</p>
+<pre><code>cd mobile_app
+flutter clean
+flutter pub get
+flutter analyze</code></pre>
+
+<p>Ejecute la suite completa de pruebas unitarias:</p>
+<pre><code>flutter test</code></pre>
+<p><strong>Resultado esperado:</strong> <code>00:04 +26: All tests passed!</code> (26 pruebas unitarias aprobadas al 100%).</p>
+
+<h2>5. Configuración del Broker MQTT v5.0</h2>
+<p>SmartCare &amp; GeoTracker opera bajo mensajería asíncrona reactiva mediante el protocolo MQTT v5.0 sobre TLS (puerto 8883):</p>
+<ul>
+  <li><strong>Modo Demostración (Por Defecto):</strong> Conexión automática al broker público seguro de HiveMQ Cloud (<code>broker.hivemq.com</code> en puerto 8883/1883). No requiere credenciales ni configuración manual.</li>
+  <li><strong>Modo Nube Privada (HiveMQ Cloud):</strong> Copie <code>config/env.example.json</code> a <code>config/env.json</code> completando el host TLS, usuario y clave del clúster registrado.</li>
+  <li><strong>Modo On-Premise (Mosquitto Local):</strong> Despliegue el contenedor en <code>backend/mqtt/mosquitto/docker-compose.yml</code>.</li>
+</ul>
+
+<h3>Verificación Telemétrica Previa (Smoke Test)</h3>
+<pre><code>cd mobile_app
+dart run tool/mqtt_smoke_test.dart</code></pre>
+<p>Este script valida el handshake TLS, publica un evento SOS con QoS 1 y mide el tiempo de respuesta (RTT &lt; 750 ms).</p>
+
+<h2>6. Despliegue y Ejecución en Dispositivos Android</h2>
+<p>Active en ambos teléfonos las <strong>Opciones de desarrollador</strong> y la <strong>Depuración por USB</strong>. Conecte los equipos y verifique sus identificadores:</p>
+<pre><code>flutter devices</code></pre>
+
+<h3>Ejecución en Dos Consolas Paralelas</h3>
+<pre><code># Consola 1: Desplegar en el Teléfono de la Persona (Nodo Sensor)
+flutter run -d &lt;ID_DISPOSITIVO_1&gt;
+
+# Consola 2: Desplegar en el Teléfono del Cuidador
+flutter run -d &lt;ID_DISPOSITIVO_2&gt;</code></pre>
+
+<h3>Compilación de Instalador APK Independiente</h3>
+<pre><code>flutter build apk --debug</code></pre>
+<p>Ubicación del binario generado: <code>mobile_app/build/app/outputs/flutter-apk/app-debug.apk</code>.</p>
+
+<h2>7. Protocolo de Vinculación y Pruebas de Emergencia</h2>
+<ol>
+  <li><strong>Nodo Sensor (Persona):</strong> Seleccione <em>"Soy la persona que recibe apoyo"</em>, conceda el permiso de ubicación continua, active <em>"Monitoreo Activo"</em> y presione <em>"Vincular a un familiar"</em> para visualizar el código PIN de 6 dígitos.</li>
+  <li><strong>App Cuidador:</strong> Seleccione <em>"Soy familiar o cuidador"</em>, introduzca el código PIN y presione <em>"Enviar solicitud"</em>. Acepte el diálogo en la pantalla de la persona.</li>
+  <li><strong>Prueba SOS:</strong> Mantenga presionado el botón rojo SOS durante 1 segundo. El cuidador recibirá la sirena audible con las coordenadas de rescate.</li>
+  <li><strong>Prueba de Caída:</strong> Simule un impacto brusco con reposo horizontal. Se activará la pre-alarma de 15 segundos con vibración antes de enviar el auxilio automático.</li>
+  <li><strong>Prueba de Geocerca:</strong> En la pestaña <em>Geocercas</em>, defina una zona de 150 metros con histéresis de 10 metros para verificar el aviso de salida de zona segura.</li>
+</ol>
+
+<h2>8. Resolución de Incidencias Técnicas Frecuentes</h2>
+<table class="tech-table">
+  <thead>
+    <tr>
+      <th>Síntoma / Incidencia</th>
+      <th>Causa Técnica</th>
+      <th>Acción Correctiva Inmediata</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Error Gradle <code>different roots</code></strong></td>
+      <td>Código en unidad D: y SDK en C:</td>
+      <td>Verificar <code>kotlin.incremental=false</code> en <code>gradle.properties</code>; ejecutar <code>flutter clean</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Estado "Sin conexión" en el nodo</strong></td>
+      <td>Puerto 8883 bloqueado por el firewall de la red</td>
+      <td>Comprobar que la red permita tráfico TLS 8883 o cambiar a conexión celular 4G.</td>
+    </tr>
+    <tr>
+      <td><strong>El monitoreo se pausa al suspender el teléfono</strong></td>
+      <td>Gestor agresivo de ahorro de batería de Android</td>
+      <td>Configurar la aplicación en modo <em>Sin restricciones</em> en los ajustes de batería.</td>
+    </tr>
+    <tr>
+      <td><strong>Incertidumbre satelital &gt; 25 metros</strong></td>
+      <td>Recepción en interiores techados</td>
+      <td>Desplazar el dispositivo a cielo abierto durante 10 segundos para fijar efemérides GNSS.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="footer">
+  <div>SmartCare &amp; GeoTracker — Manual Oficial de Instalación y Configuración Técnica</div>
+  <div>Versión 1.0.0 (Release)</div>
+</div>
+
+</body>
+</html>
