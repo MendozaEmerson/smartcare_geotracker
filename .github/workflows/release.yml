@@ -35,6 +35,10 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Verify Flutter & Android Setup
+        run: |
+          flutter doctor -v
+
       - name: Install dependencies
         run: |
           cd mobile_app
@@ -48,7 +52,7 @@ jobs:
       - name: Build Android APK (Release)
         run: |
           cd mobile_app
-          flutter build apk --release
+          flutter build apk --release --verbose
 
       - name: Prepare APK Asset
         run: |
