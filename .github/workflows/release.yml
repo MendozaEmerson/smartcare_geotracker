@@ -29,10 +29,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Flutter 3.27.3 (exact project version)
+      - name: Set up Flutter 3.50.1 (latest stable)
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.3'
+          flutter-version: '3.50.1'
           channel: 'stable'
           cache: false
 
