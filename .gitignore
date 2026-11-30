@@ -1,0 +1,14 @@
+# Credenciales y configuración local: NUNCA subir
+**/config/env.json
+**/google-services.json
+**/firebase_options.dart
+esp32_firmware/include/secrets.h
+*.keystore
+*.jks
+key.properties
+
+# Builds
+mobile_app/build/
+mobile_app/.dart_tool/
+.pio/
+*.zip

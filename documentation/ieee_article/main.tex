@@ -1,0 +1,376 @@
+% =====================================================================
+%  SmartCare & GeoTracker -- Artículo IEEE (conferencia, A4, 2 columnas)
+%  Plantilla: IEEEtran (IEEE Conference Template, LaTeX)
+%  Compilar: pdflatex main -> bibtex main -> pdflatex main -> pdflatex main
+%  (en Overleaf: subir la carpeta completa; compilador pdfLaTeX)
+%
+%  CONVENCIÓN: todo dato que el equipo debe confirmar aparece en rojo con
+%  \pendiente{...}. Buscar "pendiente" antes de la entrega final.
+%  Según la guía del laboratorio, los cambios posteriores deben
+%  registrarse como comentarios: usar líneas "% CAMBIO (fecha, autor): ...".
+% =====================================================================
+\documentclass[conference,a4paper]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english,spanish,es-nodecimaldot,es-noshorthands,es-tabla]{babel}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{balance}
+
+\graphicspath{{figures/}}
+\newcommand{\pendiente}[1]{\textcolor{red}{[DATO POR CONFIRMAR: #1]}}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\tabcolsep}{3.5pt}
+
+\begin{document}
+
+\title{Sistema Móvil IoT de Teleasistencia, Rastreo Georreferenciado en Tiempo Real y Detección Temprana de Incidentes para Personas en Situación de Vulnerabilidad y Desorientación}
+
+\author{
+\IEEEauthorblockN{Emerson Danny Mendoza Hilasaca}
+\IEEEauthorblockA{\textit{Escuela Profesional de Ingeniería de Sistemas}\\
+\textit{Universidad Nacional de San Agustín de Arequipa}\\
+Arequipa, Perú}
+\and
+\IEEEauthorblockN{Marco Ponce de León Aguilar}
+\IEEEauthorblockA{\textit{Escuela Profesional de Ingeniería de Sistemas}\\
+\textit{Universidad Nacional de San Agustín de Arequipa}\\
+Arequipa, Perú}
+\and
+\IEEEauthorblockN{Claudia Concepción Contreras Mamani}
+\IEEEauthorblockA{\textit{Escuela Profesional de Ingeniería de Sistemas}\\
+\textit{Universidad Nacional de San Agustín de Arequipa}\\
+Arequipa, Perú}
+}
+
+\maketitle
+
+% ------------------------------------------------------------------ RESUMEN
+\begin{abstract}
+Las caídas y los episodios de desorientación en adultos mayores y personas con limitaciones cognitivas o motrices pueden pasar inadvertidos y retrasar la asistencia. Este trabajo presenta SmartCare \& GeoTracker, un sistema móvil de teleasistencia basado en Internet de las Cosas (IoT) que utiliza un teléfono Android como nodo sensor. Se siguió un desarrollo incremental en diez fases; este artículo documenta las cuatro primeras: análisis y selección tecnológica, diseño arquitectónico, configuración del entorno y construcción del nodo sensor. El nodo, desarrollado en Flutter, adquiere la posición GNSS y la aceleración triaxial a una frecuencia solicitada de 50~Hz, y ejecuta localmente un detector de posibles caídas basado en una máquina de estados con cuatro criterios: caída libre, impacto, inmovilidad posterior y cambio de postura. A ello se suman una cuenta regresiva de cancelación de 15~s, un botón SOS, un modo de prueba con siete escenarios sintéticos y un registro de datos en CSV. Se propone una arquitectura que separa la mensajería en tiempo real (MQTT) de la persistencia y la identidad (Firebase). Las 18 pruebas automatizadas fueron aprobadas y el detector clasificó los siete escenarios sintéticos según su resultado esperado, incluido un falso positivo conocido. Estos resultados verifican la lógica del software, pero no constituyen una validación con caídas reales. La comunicación con la nube y las pruebas en un dispositivo físico quedan identificadas como trabajo pendiente.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Internet de las Cosas, teleasistencia, detección de caídas, acelerómetro, geolocalización, Flutter, MQTT, computación en el borde.
+\end{IEEEkeywords}
+
+\begin{otherlanguage}{english}
+\renewcommand{\IEEEkeywordsname}{Keywords}
+\begin{abstract}
+Falls and disorientation episodes in older adults and people with cognitive or motor limitations may go unnoticed and delay assistance. This paper presents SmartCare \& GeoTracker, an Internet of Things (IoT) mobile telecare system that uses an Android smartphone as a sensor node. An incremental, ten-phase development process was followed; this paper reports the first four phases: analysis and technology selection, architectural design, environment setup and construction of the sensor node. The node, built with Flutter, acquires GNSS position and tri-axial acceleration at a requested rate of 50~Hz and runs an on-device detector of possible falls based on a state machine with four criteria: free fall, impact, post-impact inactivity and posture change. It also provides a 15-s cancellation countdown, an SOS button, a test mode with seven synthetic scenarios and CSV data logging. The proposed architecture separates real-time messaging (MQTT) from persistence and identity (Firebase). All 18 automated tests passed, and the detector classified the seven synthetic scenarios according to their expected outcome, including one known false positive. These results verify the software logic but do not constitute a validation with real falls. Cloud communication and tests on a physical device are identified as pending work.
+\end{abstract}
+\begin{IEEEkeywords}
+Internet of Things, telecare, fall detection, accelerometer, geolocation, Flutter, MQTT, edge computing.
+\end{IEEEkeywords}
+\end{otherlanguage}
+
+% ================================================================== I
+\section{Introducción}
+
+\subsection{Contexto y problema}
+La Organización Mundial de la Salud estima que las caídas causan alrededor de 684\,000 muertes al año, que constituyen la segunda causa de muerte por lesiones no intencionales y que los adultos mayores de 60 años sufren el mayor número de caídas mortales~\cite{who_falls}. A este riesgo se suma el de las personas que, por deterioro cognitivo o desorientación, pueden extraviarse sin que sus familiares conozcan su ubicación. El problema que aborda este trabajo se descompone en tres causas directas: (i) la dificultad para localizar a una persona desorientada; (ii) las caídas que ocurren sin testigos, en las que la persona puede quedar en el suelo sin poder pedir ayuda; y (iii) el tiempo que transcurre hasta que el cuidador se entera del incidente. Su efecto común es el retraso de la asistencia. Los sistemas comerciales de teleasistencia mitigan parte del problema, pero suelen requerir dispositivos dedicados o suscripciones, lo que limita su adopción en hogares de bajos recursos.
+
+Los teléfonos inteligentes integran receptores GNSS, acelerómetros MEMS, conectividad celular y capacidad de cómputo, por lo que pueden actuar como nodos sensores de bajo costo~\cite{habib2014}. La Internet de las Cosas aplicada a la salud ofrece el marco arquitectónico para conectar estos nodos con cuidadores y servicios en la nube~\cite{islam2015,alfuqaha2015}.
+
+\subsection{Objetivos}
+\textbf{Objetivo general:} diseñar y construir un prototipo de sistema móvil IoT que permita localizar a una persona vulnerable, detectar posibles caídas y emitir alertas SOS hacia un cuidador.
+
+\textbf{Objetivos específicos:} (OE1) comparar arquitecturas candidatas y seleccionar la más adecuada en costo, factibilidad, compatibilidad con Android y extensibilidad a hardware dedicado; (OE2) diseñar la arquitectura, el contrato de mensajería y el modelo de datos; (OE3) implementar un nodo sensor en Flutter que adquiera la ubicación y la aceleración triaxial; (OE4) implementar y verificar un algoritmo de detección de posibles caídas con un mecanismo de cancelación; (OE5) definir un protocolo de evaluación que distinga verificación del software, simulación, pruebas en dispositivo y pruebas de comunicación.
+
+\subsection{Preguntas de investigación}
+\textbf{PI1:} ¿Puede un teléfono Android de uso común, programado con Flutter, actuar como nodo sensor que adquiera posición y aceleración triaxial y procese localmente la detección de posibles caídas? \textbf{PI2:} ¿Discrimina un detector por umbrales con validación posterior al impacto entre los patrones de actividad cotidiana y los de caída definidos como referencia? \textbf{PI3:} ¿Qué arquitectura permite migrar del teléfono a un nodo dedicado sin modificar la aplicación del cuidador?
+
+\subsection{Contribución y alcance}
+Las contribuciones son: (a) un análisis comparativo de tres arquitecturas y la justificación de una arquitectura híbrida MQTT--Firebase con responsabilidades no redundantes; (b) un nodo sensor de código abierto con un detector de posibles caídas implementado como clase Dart pura, verificable de forma automática y portable a microcontroladores; y (c) un protocolo de evaluación en cuatro niveles que evita presentar simulaciones como validación. El alcance de este artículo se limita a las fases 1 a 4. La aplicación del cuidador, la comunicación MQTT, la autenticación y el nodo ESP32 están diseñados, pero no implementados.
+
+\subsection{Aclaraciones terminológicas}
+\textit{Nodo sensor}: dispositivo que mide variables físicas, las procesa y las comunica por red. \textit{Magnitud del vector de aceleración} (SVM): norma euclidiana de las tres componentes, independiente de la orientación. \textit{Caída libre}: intervalo en el que el acelerómetro registra valores cercanos a 0\,g porque el sensor cae junto con el cuerpo. \textit{Posible caída}: evento que satisface los criterios del algoritmo. No equivale a un diagnóstico, y el sistema no es un dispositivo médico. \textit{Geocerca}: región geográfica (círculo de centro y radio) cuya salida genera una alerta. \textit{MQTT}: protocolo de mensajería de publicación/suscripción para IoT~\cite{mqtt5}.
+
+% ================================================================== II
+\section{Trabajos relacionados}
+Igual \textit{et al.}~\cite{igual2013} clasifican los detectores de caídas en sistemas basados en contexto (cámaras, sensores ambientales) y dispositivos vestibles, e identifican la integración en teléfonos inteligentes y el aprendizaje automático como tendencias. También señalan como desafíos el desempeño en condiciones reales, la aceptación del usuario y el consumo energético.
+
+Entre los detectores por umbrales, Bourke \textit{et al.}~\cite{bourke2007} evaluaron acelerómetros triaxiales en tronco y muslo con caídas simuladas por jóvenes y actividades cotidianas de adultos mayores, en un conjunto de 480 movimientos. Kangas \textit{et al.}~\cite{kangas2008} compararon algoritmos de baja complejidad con sensores en cintura, muñeca y cabeza. Reportaron una sensibilidad de 97--98\,\% y una especificidad de 100\,\% para la cintura y la cabeza con caídas simuladas, y concluyeron que la muñeca no es adecuada. Ambos trabajos combinan, como el presente, umbrales de impacto con información de postura, pero utilizan sensores dedicados fijados al cuerpo.
+
+En teléfonos inteligentes, iFall~\cite{sposaro2009} fue una de las primeras aplicaciones Android de monitoreo de caídas. Usa umbrales adaptativos y considera probable la caída si la posición del teléfono no se restablece en un tiempo límite. Abbate \textit{et al.}~\cite{abbate2012} propusieron un sistema basado en teléfono que reconoce caídas y alerta automáticamente a los cuidadores. Habib \textit{et al.}~\cite{habib2014} revisaron estas soluciones e identificaron como problemas abiertos la ubicación variable del teléfono, el consumo de batería y la falta de validación con caídas reales. Para comparar algoritmos con datos comunes, Sucerquia \textit{et al.}~\cite{sucerquia2017} publicaron SisFall, que incluye actividades y caídas de 23 adultos jóvenes y actividades de 14 adultos mayores.
+
+En comunicación, MQTT fue concebido para dispositivos con recursos limitados y redes de bajo ancho de banda~\cite{hunkeler2008}. Su versión 5.0 está estandarizada por OASIS~\cite{mqtt5}, y los estudios de IoT lo sitúan entre los protocolos de aplicación de referencia~\cite{alfuqaha2015}.
+
+La Tabla~\ref{tab:related} resume la comparación. A diferencia de los trabajos citados, la propuesta integra en el mismo nodo la detección de posibles caídas, el SOS manual y la geolocalización. Además, define un contrato de mensajería compartido entre el teléfono y un futuro nodo ESP32. En cambio, aún no cuenta con la validación experimental que sí presentan~\cite{bourke2007,kangas2008,sucerquia2017}.
+
+\begin{table}[!t]
+\caption{Comparación con trabajos relacionados}
+\label{tab:related}
+\centering
+\footnotesize
+\begin{tabular}{@{}L{1.25cm}L{1.6cm}L{1.9cm}L{2.2cm}@{}}
+\toprule
+\textbf{Trabajo} & \textbf{Dispositivo} & \textbf{Método} & \textbf{Evaluación reportada}\\
+\midrule
+\cite{bourke2007} & Acelerómetros en tronco y muslo & Umbral sobre aceleración resultante & 480 movimientos (caídas simuladas y AVD de adultos mayores)\\
+\cite{kangas2008} & Cintura, muñeca, cabeza & Umbrales de baja complejidad & Caídas simuladas; sens. 97--98\,\%, espec. 100\,\% (cintura/cabeza)\\
+\cite{sposaro2009} & Teléfono Android & Umbrales y verificación de posición & Aplicación con respuesta y notificación\\
+\cite{abbate2012} & Teléfono (y unidad externa) & Reconocimiento de caída y alerta al cuidador & Evaluación experimental del sistema\\
+\cite{sucerquia2017} & Dispositivo vestible propio & Conjunto de datos público & 23 jóvenes, 14 adultos mayores\\
+\midrule
+Este trabajo & Teléfono Android (Flutter); ESP32 previsto & Máquina de estados: caída libre, impacto, inmovilidad, postura & Pruebas automatizadas y escenarios sintéticos; pruebas reales pendientes\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ================================================================== III
+\section{Materiales y métodos}
+
+\subsection{Enfoque metodológico}
+Se adoptó un desarrollo incremental en diez fases con puntos de verificación al término de cada una: (1) análisis y selección tecnológica; (2) arquitectura y diagramas; (3) entorno de desarrollo; (4) nodo sensor; (5) comunicación IoT; (6) aplicación completa; (7) integración y segundo plano; (8) pruebas; (9) nodo ESP32; y (10) documentación. Este artículo reporta las fases 1 a 4, completadas al 23 de noviembre de 2026. Cada fase dependiente de servicios externos (cuentas de broker MQTT y de Firebase) requiere la confirmación del equipo antes de iniciarse.
+
+\subsection{Requerimientos}
+Los requerimientos se derivaron de los tres problemas identificados y se agruparon por rol (persona monitoreada y cuidador). La Tabla~\ref{tab:req} muestra los principales y su estado verificable en el código. Entre los no funcionales destacan: accesibilidad (objetivos táctiles $\geq$48\,dp, textos grandes, estados con ícono y texto), procesamiento local de la aceleración, ausencia de credenciales en el código fuente y marcado explícito de todo evento simulado.
+
+\begin{table}[!t]
+\caption{Requerimientos principales y estado de implementación}
+\label{tab:req}
+\centering
+\footnotesize
+\begin{tabular}{@{}L{0.6cm}L{4.9cm}L{1.6cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Requerimiento} & \textbf{Estado}\\
+\midrule
+RF01 & Obtener latitud, longitud y precisión GNSS con flujo de permisos & Implementado\\
+RF02 & Leer aceleración X, Y, Z y calcular su magnitud & Implementado\\
+RF03 & Detectar posibles caídas (umbrales + validación post-impacto) & Implementado\\
+RF04 & Cuenta regresiva de cancelación antes de alertar & Implementado\\
+RF05 & Botón SOS con ubicación & Implementado (local)\\
+RF06 & Activar/desactivar monitoreo; ubicación periódica & Implementado\\
+RF07 & Mostrar estado del GPS y del permiso & Implementado\\
+RF08 & Modo de prueba con eventos simulados & Implementado\\
+RF09 & Registro de datos de aceleración (CSV) & Implementado\\
+RF10 & Transmitir eventos y ubicación por MQTT & Diseñado\\
+RF11 & Registro e inicio de sesión; vínculo con consentimiento & Diseñado\\
+RF12 & Mapa, historial, geocercas y alertas del cuidador & Diseñado\\
+RF13 & Solicitud de ubicación bajo demanda & Parcial (lógica local)\\
+RF14 & Funcionamiento en segundo plano & Pendiente (Fase 7)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Selección de arquitectura}
+Se compararon tres alternativas: (A) Flutter con Firebase Realtime Database y sensores del teléfono; (B) Flutter con un broker MQTT y sensores del teléfono; y (C) un nodo ESP32 con GPS NEO-6M, acelerómetro MPU6050 y MQTT. La alternativa A es la más simple, pero se trata de una base de datos sincronizada y no de un protocolo IoT, por lo que dificulta la integración con microcontroladores. La alternativa C es la más cercana a un dispositivo dedicado, pero requiere adquirir y ensamblar hardware. Además, el ESP32 depende de una red Wi-Fi para transmitir fuera de casa, y el primer \textit{fix} del NEO-6M puede tardar en arrancar en frío. Se seleccionó la alternativa B, complementada con Firebase Authentication y Cloud Firestore. Cada tecnología tiene una responsabilidad exclusiva: MQTT transporta los datos efímeros y de baja latencia (ubicación en vivo, eventos, comandos, estado con \textit{Last Will}), mientras que Firestore conserva la identidad, los vínculos, el consentimiento, las geocercas y el historial de alertas. La alternativa C queda como etapa posterior, porque comparte los mismos tópicos y formato JSON (PI3). La Tabla~\ref{tab:tech} lista las tecnologías.
+
+\begin{table}[!t]
+\caption{Tecnologías y función en el sistema}
+\label{tab:tech}
+\centering
+\footnotesize
+\begin{tabular}{@{}L{2.3cm}L{3.2cm}L{1.6cm}@{}}
+\toprule
+\textbf{Tecnología} & \textbf{Función} & \textbf{Estado}\\
+\midrule
+Flutter 3.47.9 / Dart 3.13.7 & Aplicación móvil multiplataforma~\cite{flutter_docs} & En uso\\
+\texttt{geolocator} 14.1.2 & GNSS mediante Fused Location Provider & En uso\\
+\texttt{sensors\_plus} 7.1.1 & Acelerómetro con gravedad~\cite{android_sensors} & En uso\\
+\texttt{provider} 6.1.5 & Gestión de estado (\texttt{ChangeNotifier}) & En uso\\
+\texttt{path\_provider} 2.1.6 & Almacenamiento de archivos CSV & En uso\\
+MQTT 5.0 / HiveMQ Cloud & Mensajería pub/sub con TLS~\cite{mqtt5} & Propuesto\\
+Firebase Auth / Firestore & Identidad y persistencia & Propuesto\\
+OpenStreetMap (\texttt{flutter\_map}) & Mapas sin clave de pago & Propuesto\\
+ESP32, NEO-6M, MPU6050 & Nodo dedicado & Trabajo futuro\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Diseño del sistema}
+La Fig.~\ref{fig:arch} presenta la arquitectura y distingue los componentes implementados de los propuestos. En la aplicación se separan cuatro capas: interfaz (\textit{screens}, \textit{widgets}), estado (\textit{providers}), servicios (sensores, detección, eventos) y modelos serializables. El nodo depende de la interfaz abstracta \texttt{NodeEventSink}. En la versión actual, la implementación \texttt{LocalOnlyEventSink} no transmite datos y la interfaz lo indica con el estado ``Solo local''. La implementación MQTT se conectará en la Fase~5 sin modificar el nodo. La Fig.~\ref{fig:uc} muestra los casos de uso por actor.
+
+El contrato MQTT diseñado usa el prefijo \texttt{smartcare/v1/devices/\{id\}/}, donde \texttt{id} es un UUID v4. Bajo ese prefijo se definen los tópicos \texttt{status} (retenido, también \textit{Last Will}), \texttt{telemetry/location} (retenido, QoS~1), \texttt{telemetry/accel} (resumen de 1~Hz, QoS~0), \texttt{events} (QoS~1), \texttt{cmd}, \texttt{cmd/ack} y \texttt{config/geofences}. El modelo de Firestore comprende las colecciones \texttt{users}, \texttt{devices} y \texttt{pairingCodes}, y las subcolecciones \texttt{geofences}, \texttt{events}, \texttt{locations} y \texttt{sensor\_windows}, con un campo de expiración para limitar el tiempo de conservación.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{fig1_arquitectura.pdf}
+\caption{Arquitectura de SmartCare \& GeoTracker. Los bloques de línea continua están implementados en el nodo sensor; los de línea discontinua corresponden a la arquitectura propuesta para fases posteriores y no están implementados.}
+\label{fig:arch}
+\end{figure*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.92\columnwidth]{fig5_casos_de_uso.pdf}
+\caption{Casos de uso. Sombreado continuo: implementados en el nodo; discontinuo: diseñados (aplicación del cuidador y vinculación).}
+\label{fig:uc}
+\end{figure}
+
+\subsection{Adquisición de datos}
+\textit{Ubicación.} El receptor GNSS estima su posición por trilateración con al menos cuatro satélites. En Android, el \textit{Fused Location Provider} combina además Wi-Fi y redes celulares. La aplicación declara \texttt{ACCESS\_FINE\_LOCATION} y \texttt{ACCESS\_COARSE\_LOCATION} y las solicita en tiempo de ejecución~\cite{android_location}. El flujo distingue cuatro estados: concedido, servicio apagado, denegado y denegado permanentemente, y cada uno tiene una acción en la interfaz. Se emplean tres modos de lectura: un \textit{fix} de alta precisión con tiempo límite (para SOS y alertas), la última posición conocida como respaldo y un flujo periódico de 10~s mientras el monitoreo está activo. Cada lectura incluye el radio de precisión reportado, porque la exactitud depende del entorno y del método de posicionamiento~\cite{zandbergen2009}.
+
+\textit{Aceleración.} Se usa el acelerómetro con gravedad (\texttt{TYPE\_ACCELEROMETER})~\cite{android_sensors}, con un periodo solicitado de 20~ms (\texttt{SensorInterval.gameInterval}, $\approx$50~Hz). Android trata ese periodo como una sugerencia, por lo que la aplicación mide y muestra la frecuencia efectiva. Las muestras se marcan con un reloj monotónico para que los cambios de la hora del sistema no alteren el cálculo de duraciones. Se conserva la gravedad porque permite estimar la orientación del teléfono. La magnitud de cada muestra $(x,y,z)$, en m/s$^2$, es
+\begin{equation}
+|a| = \sqrt{x^2+y^2+z^2}, \qquad |a|_g = |a|/9.80665 .
+\label{eq:svm}
+\end{equation}
+
+\subsection{Algoritmo de detección de posibles caídas}
+El detector (Fig.~\ref{fig:algo}) es una máquina de estados inspirada en los detectores por umbrales con información de postura~\cite{bourke2007,kangas2008}. En el estado \textsc{Idle} registra un episodio de caída libre cuando $|a|_g<0.6$ durante al menos 60~ms. Un impacto ($|a|_g>2.5$) se analiza solo si hubo caída libre en los 1000~ms previos (requisito configurable). Durante \textsc{Settling} se descartan los rebotes por 1000~ms y se registra el pico. En \textsc{Checking}, sobre una ventana de 2000~ms, se calcula la desviación estándar de la magnitud,
+\begin{equation}
+\sigma = \sqrt{\tfrac{1}{N}\textstyle\sum_{i=1}^{N}\left(|a|_i-\overline{|a|}\right)^2},
+\label{eq:std}
+\end{equation}
+y el cambio de orientación entre el vector de gravedad medio previo al impacto, $\vec{g}_0$ (ventana de $-2500$ a $-1000$~ms), y el posterior, $\vec{g}_1$:
+\begin{equation}
+\Delta\theta = \arccos\!\left(\frac{\vec{g}_0\cdot\vec{g}_1}{\lVert\vec{g}_0\rVert\,\lVert\vec{g}_1\rVert}\right).
+\label{eq:angle}
+\end{equation}
+Se declara una posible caída si $\sigma<1.2$~m/s$^2$ y $\Delta\theta\geq45^\circ$. En caso contrario, el candidato se descarta con un motivo explícito. Tras una detección, un periodo de enfriamiento de 10~s evita alertas duplicadas. La Tabla~\ref{tab:params} resume los parámetros. Se tomaron de la literatura como punto de partida y no fueron calibrados con datos propios.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.88\columnwidth]{fig2_algoritmo.pdf}
+\caption{Flujo de la máquina de estados del detector de posibles caídas (\texttt{fall\_detector.dart}).}
+\label{fig:algo}
+\end{figure}
+
+\begin{table}[!t]
+\caption{Parámetros del detector (valores por defecto en el código)}
+\label{tab:params}
+\centering
+\footnotesize
+\begin{tabular}{@{}L{4.4cm}L{2.6cm}@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Valor}\\
+\midrule
+Umbral de caída libre / duración mínima & $<0.6$\,g / 60~ms\\
+Exigir caída libre previa al impacto & Sí (configurable)\\
+Máximo entre caída libre e impacto & 1000~ms\\
+Umbral de impacto & $>2.5$\,g\\
+Ventana de rebotes ignorada & 1000~ms\\
+Ventana de inmovilidad / $\sigma$ máxima & 2000~ms / 1.2~m/s$^2$\\
+Cambio de orientación mínimo & 45$^\circ$\\
+Ventana de orientación previa & $-2500$ a $-1000$~ms\\
+Enfriamiento tras detección & 10\,000~ms\\
+Cuenta regresiva de cancelación & 15~s\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Confirmación, SOS y registro}
+Ante una posible caída, el nodo muestra una pantalla completa con la pregunta ``¿Estás bien?'', vibración, sonido y una cuenta regresiva de 15~s. Si la persona pulsa ``Estoy bien'', se registra una falsa alarma. Si pulsa ``Necesito ayuda ahora'' o el tiempo expira, se genera la alerta de caída. El botón SOS exige una pulsación sostenida de 1~s para evitar activaciones accidentales (Fig.~\ref{fig:seq}). En ambas alertas se intenta obtener una ubicación nueva durante 8~s y, si no se consigue, se usa la última conocida. Todo evento se serializa en JSON con el tipo, la marca de tiempo, la ubicación, los detalles del análisis y el indicador \texttt{simulated}. El grabador CSV almacena hasta 30\,000 muestras ($t$, $x$, $y$, $z$, $|a|$) etiquetadas por actividad, que servirán para la calibración.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.95\columnwidth]{fig4_secuencia_sos.pdf}
+\caption{Secuencia del SOS tal como está implementada en la Fase~4: el evento se genera y se registra localmente; no se transmite a la red.}
+\label{fig:seq}
+\end{figure}
+
+\subsection{Privacidad y seguridad}
+Dado que el sistema procesa la ubicación de personas vulnerables, el diseño contempla: consentimiento registrado de la persona o su representante; vinculación mediante un código de un solo uso y validez de 10~min; acceso a los datos restringido al dueño y a los cuidadores vinculados mediante reglas de Firestore; MQTT sobre TLS; credenciales inyectadas en tiempo de compilación y excluidas del repositorio; comandos con identificador y marca de tiempo; y conservación limitada del historial (90 días para eventos y 7 para ubicaciones). El procesamiento local de la aceleración evita transmitir datos crudos de movimiento. Estas medidas forman parte del diseño. En el código actual solo es verificable la ausencia de credenciales y de transmisión.
+
+\subsection{Protocolo de evaluación}
+Se definieron cuatro niveles de evidencia, que se reportan por separado. \textbf{N1, pruebas automatizadas:} pruebas unitarias ejecutadas con \texttt{flutter test}. \textbf{N2, escenarios sintéticos:} siete señales generadas por software a 50~Hz (Tabla~\ref{tab:sim}) que atraviesan el mismo detector que los datos reales. Cada escenario declara de antemano su resultado esperado. \textbf{N3, pruebas en dispositivo físico:} permisos, tiempo hasta el primer \textit{fix}, error frente a un punto de referencia (10 lecturas), frecuencia efectiva de muestreo y actividades controladas. Estas últimas consisten en caminar, sentarse, saltar y caídas voluntarias de estudiantes sobre colchón, con 10 repeticiones por actividad y sin participación de adultos mayores. A partir de ellas se calcularán
+\begin{equation}
+\text{Sens.}=\frac{VP}{VP+FN},\qquad \text{Espec.}=\frac{VN}{VN+FP}.
+\label{eq:metrics}
+\end{equation}
+\textbf{N4, comunicación:} latencia de extremo a extremo de eventos y comandos entre dos teléfonos, más usabilidad con la escala SUS~\cite{brooke1996}. Los niveles N3 y N4 están preparados en plantillas, pero no se han ejecutado.
+
+% ================================================================== IV
+\section{Implementación}
+El nodo se implementó en 19 archivos Dart (2261 líneas en \texttt{lib/}) y 143 líneas de pruebas. Los módulos principales son los siguientes. \texttt{AccelerometerService} y \texttt{LocationService} encapsulan los complementos de sensores. \texttt{FallDetector}, \texttt{FallDetectionConfig} y \texttt{FallSimulator} están escritos en Dart puro, sin dependencia de Flutter, por lo que el mismo código se prueba en el computador y se alimenta con datos reales o sintéticos. \texttt{SensorRecorder} genera los archivos CSV, y \texttt{SensorNodeProvider} orquesta las muestras, el detector, la cuenta regresiva, el SOS y el registro de eventos. Para no saturar la interfaz, este último limita su actualización a unos 15~Hz aunque procese unas 50 muestras/s. La interfaz de laboratorio muestra el estado del GPS, el permiso, la frecuencia medida, las coordenadas con su precisión, los valores X/Y/Z con una gráfica de $|a|$ y las líneas de umbral, el último análisis del detector (pico, duración de la caída libre, $\Delta\theta$, $\sigma$ y motivo de descarte), el modo de prueba, el grabador CSV y el historial. Los permisos de ubicación, Internet y vibración se declaran en el manifiesto de Android. La ubicación en segundo plano no está implementada. El código y la documentación forman parte del repositorio del proyecto.
+
+% ================================================================== V
+\section{Resultados}
+
+\subsection{N1: pruebas automatizadas}
+La ejecución de \texttt{flutter test} (23-nov-2026, entorno Windows 11 de desarrollo) aprobó las 18 pruebas. Doce corresponden al detector: los siete escenarios sintéticos, el contenido del análisis de una caída, el descarte de un salto por movimiento, el comportamiento con y sin el requisito de caída libre, el enfriamiento y el funcionamiento a 25~Hz. Las seis restantes cubren los modelos y las utilidades: magnitud en reposo, invariancia frente a la orientación, ángulo de 90$^\circ$, desviación estándar y serialización JSON. El análisis estático (\texttt{flutter analyze}) no reportó incidencias, y la compilación de un APK de depuración para Android finalizó correctamente.
+
+\subsection{N2: escenarios sintéticos}
+La Tabla~\ref{tab:sim} reproduce la salida del detector, exportada con \texttt{tool/export\_simulation.dart} (semilla 7, 50~Hz). Los siete escenarios coincidieron con su resultado esperado. Caminar y sentarse bruscamente no superaron el umbral de impacto (máximos de 1.34\,g y 1.77\,g). En el salto y en la caída seguida de incorporación se analizó el impacto, pero se descartó por movimiento posterior ($\sigma$ = 2.05 y 1.99~m/s$^2$). En la caída con permanencia en el suelo se detectó una posible caída con un pico de 3.58\,g, 340~ms de caída libre, $\Delta\theta$ = 85.5$^\circ$ y $\sigma$ = 0.033~m/s$^2$. La caída del teléfono sobre una mesa también se clasificó como posible caída. Se trata de un falso positivo esperado, porque las señales de ambos eventos son físicamente similares. La Fig.~\ref{fig:signals} muestra cuatro de las señales con los umbrales.
+
+\begin{table*}[!t]
+\caption{Salida del detector sobre los escenarios sintéticos del modo de prueba (señales generadas por software; no son caídas reales)}
+\label{tab:sim}
+\centering
+\footnotesize
+\begin{tabular}{@{}lcccccccl@{}}
+\toprule
+\textbf{Escenario} & \textbf{Esperado} & \textbf{Obtenido} & \textbf{$|a|_{\max}$ (g)} & \textbf{$|a|_{\min}$ (g)} & \textbf{Caída libre (ms)} & \textbf{$\Delta\theta$ ($^\circ$)} & \textbf{$\sigma$ (m/s$^2$)} & \textbf{Motivo de descarte}\\
+\midrule
+De pie, quieto & No caída & No caída & 1.02 & 0.98 & -- & -- & -- & Sin impacto\\
+Caminar & No caída & No caída & 1.34 & 0.66 & -- & -- & -- & Sin impacto\\
+Sentarse bruscamente & No caída & No caída & 1.77 & 0.75 & -- & -- & -- & Sin impacto\\
+Saltar & No caída & No caída & 3.22 & 0.09 & 360 & 0.3 & 2.048 & Movimiento posterior\\
+Caída + quedar en el suelo & Caída & Caída & 3.58 & 0.12 & 340 & 85.5 & 0.033 & --\\
+Caída + levantarse & No caída & No caída & 3.58 & 0.12 & 340 & 16.3 & 1.992 & Movimiento posterior\\
+Teléfono cae a la mesa & Caída (FP conocido) & Caída & 4.51 & 0.03 & 420 & 90.0 & 0.011 & --\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig3_senales_sinteticas.pdf}
+\caption{Magnitud $|a|$ de cuatro escenarios sintéticos con los umbrales de impacto (2.5\,g) y de caída libre (0.6\,g).}
+\label{fig:signals}
+\end{figure}
+
+\subsection{N3 y N4: pruebas en dispositivo y de comunicación}
+La Tabla~\ref{tab:evidence} consolida el estado de la evidencia. Al cierre de este informe no se habían ejecutado pruebas en un teléfono físico, por lo que no se reportan precisión GNSS, tiempo hasta el primer \textit{fix}, frecuencia efectiva de muestreo, sensibilidad, especificidad, latencia, consumo de batería ni usabilidad. Tampoco existe todavía comunicación entre dispositivos ni con la nube.
+
+\begin{table}[!t]
+\caption{Estado de la evidencia por nivel de prueba}
+\label{tab:evidence}
+\centering
+\footnotesize
+\begin{tabular}{@{}L{2.4cm}L{3.1cm}L{1.6cm}@{}}
+\toprule
+\textbf{Caso de prueba} & \textbf{Resultado observado} & \textbf{Estado}\\
+\midrule
+N1 Suite unitaria (18) & 18/18 aprobadas & Aprobado\\
+N1 Análisis estático & 0 incidencias & Aprobado\\
+N1 Compilación APK & Generado (depuración) & Aprobado\\
+N2 Escenarios (7) & 7/7 según lo esperado & Aprobado\\
+N3 Permisos y estado GPS & -- & Pendiente\\
+N3 Precisión GNSS (10 lect.) & -- & Pendiente\\
+N3 Frecuencia efectiva & -- & Pendiente\\
+N3 Actividades controladas & -- & Pendiente\\
+N3 SOS en dispositivo & -- & Pendiente\\
+N4 Latencia MQTT & No implementado & Pendiente\\
+N4 Geocercas & No implementado & Pendiente\\
+N4 Usabilidad (SUS) & -- & Pendiente\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ================================================================== VI
+\section{Discusión}
+
+\subsection{Aporte y respuesta a las preguntas}
+Respecto de PI1, el código demuestra que un teléfono programado con Flutter puede integrar la adquisición GNSS y la acelerométrica, el procesamiento local y la interacción con el usuario en un único nodo. Esto coincide con las ventajas de los teléfonos como plataforma de detección identificadas en~\cite{habib2014,sposaro2009,abbate2012}. La evidencia es, sin embargo, de construcción y compilación: la adquisición sobre hardware real aún debe comprobarse. Respecto de PI2, el detector discriminó correctamente los patrones sintéticos. Sus criterios de inmovilidad y cambio de postura descartaron dos impactos que un umbral simple habría clasificado como caídas (el salto y la caída con incorporación), lo que es coherente con la combinación de impacto y postura de~\cite{bourke2007,kangas2008}. Respecto de PI3, la abstracción \texttt{NodeEventSink} y el contrato de tópicos compartido permiten sustituir el nodo sin cambiar el consumidor. Esta propiedad está diseñada, pero no demostrada con un segundo nodo.
+
+\subsection{Similitudes y diferencias}
+Al igual que~\cite{sposaro2009,abbate2012}, el sistema usa el teléfono como sensor y prevé alertas a cuidadores. Se diferencia por integrar geolocalización y geocercas en el mismo diseño, por ofrecer un modo de prueba que reutiliza el detector real y por plantear una migración explícita a un nodo ESP32. A diferencia de~\cite{bourke2007,kangas2008,sucerquia2017}, carece por ahora de validación con participantes. Las cifras de sensibilidad y especificidad de esos trabajos no son comparables con los resultados de este artículo.
+
+\subsection{Limitaciones y amenazas a la validez}
+\textit{Validez interna:} las señales sintéticas y el detector fueron diseñados por el mismo equipo y con la misma noción de caída, de modo que su coincidencia es en parte circular. Verifican la implementación, no la capacidad de detección. \textit{Validez externa:} los parámetros asumen un teléfono llevado junto a la cadera. Otras posiciones (bolso, mano, mesa), las caídas lentas y los desmayos con apoyo pueden no detectarse. \textit{Validez de constructo:} el sistema no distingue la caída del teléfono de la de la persona, y la cuenta regresiva mitiga los falsos positivos a costa de retrasar 15~s las alertas reales. \textit{Plataforma:} Android restringe la ejecución en segundo plano y los fabricantes aplican políticas de ahorro de energía, por lo que la operación continua requerirá un servicio en primer plano que aún no existe. La precisión GNSS se degrada en interiores~\cite{zandbergen2009}. \textit{Ética:} el sistema no es un dispositivo médico ni sustituye la atención profesional, y el monitoreo de ubicación exige un consentimiento informado que aún no está implementado.
+
+% ================================================================== VII
+\section{Conclusiones y trabajos futuros}
+Se cumplieron los objetivos OE1 a OE3 y la parte de implementación y verificación de OE4. Se seleccionó y justificó una arquitectura híbrida con responsabilidades no redundantes (OE1), se diseñaron la arquitectura, el contrato MQTT y el modelo de datos (OE2), y se construyó un nodo sensor en Flutter con un detector de posibles caídas, cancelación, SOS, modo de prueba y registro CSV (OE3--OE4), verificado con 18 pruebas automatizadas y siete escenarios sintéticos. El protocolo de evaluación (OE5) está definido, pero sus niveles N3 y N4 están pendientes. Por ello, no puede afirmarse todavía que el sistema reduzca el tiempo de respuesta ante incidentes reales.
+
+Como trabajo futuro se plantea: (1) ejecutar las pruebas en dispositivo y calibrar los umbrales con grabaciones propias y conjuntos públicos como SisFall~\cite{sucerquia2017}; (2) implementar la comunicación MQTT con TLS y medir la latencia; (3) desarrollar la aplicación del cuidador con autenticación, consentimiento, mapa, historial y geocercas; (4) incorporar la operación en segundo plano; (5) construir el nodo ESP32 con el mismo contrato de mensajería; y (6) evaluar la usabilidad con la escala SUS y explorar clasificadores basados en aprendizaje automático~\cite{igual2013}.
+
+\section*{Contribución de los autores}
+E.~D.~Mendoza Hilasaca: arquitectura de integración en la nube, protocolos MQTT/REST y gestión de telemetría. M.~Ponce de León Aguilar: aplicación móvil Flutter, UI/UX, paneles, mapas y alertas. C.~C.~Contreras Mamani: nodo sensor IoT, captura GPS y de datos cinemáticos, detección de posibles caídas, pruebas de usabilidad y evaluación de impacto.
+
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

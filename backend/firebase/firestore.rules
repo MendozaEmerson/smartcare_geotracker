@@ -1,0 +1,55 @@
+rules_version = '2';
+
+// Reglas de seguridad de Cloud Firestore — SmartCare & GeoTracker.
+// Publicar: Firebase Console → Firestore Database → Reglas → pegar → Publicar.
+//
+// Principios:
+//  - Todo requiere usuario autenticado.
+//  - Cada persona solo lee/escribe su propio perfil.
+//  - Un dispositivo solo lo ven su dueño (persona monitoreada) y los
+//    cuidadores que él aceptó (caregiverIds). Solo el dueño puede cambiar la
+//    lista de cuidadores y el consentimiento.
+//  - El historial de eventos solo lo escribe el dueño; nadie lo modifica.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /devices/{deviceId} {
+      function dev() {
+        return get(/databases/$(database)/documents/devices/$(deviceId)).data;
+      }
+      function isOwner() { return signedIn() && dev().ownerUid == request.auth.uid; }
+      function isCaregiver() {
+        return signedIn() && request.auth.uid in dev().get('caregiverIds', []);
+      }
+
+      allow read: if signedIn() && (
+        resource.data.ownerUid == request.auth.uid ||
+        request.auth.uid in resource.data.get('caregiverIds', []));
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.ownerUid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+
+      match /events/{eventId} {
+        allow read: if isOwner() || isCaregiver();
+        allow create, delete: if isOwner();
+        allow update: if false;
+      }
+
+      match /geofences/{geofenceId} {
+        allow read, write: if isOwner() || isCaregiver();
+      }
+
+      match /locations/{locId} {
+        allow read: if isOwner() || isCaregiver();
+        allow create, delete: if isOwner();
+      }
+    }
+  }
+}

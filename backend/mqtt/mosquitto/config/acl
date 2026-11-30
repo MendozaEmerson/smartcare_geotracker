@@ -1,0 +1,25 @@
+# ACL de referencia: cada usuario solo puede usar los tópicos que le
+# corresponden. Reemplaza DEVICE_ID por el identificador del dispositivo
+# (Configuración → Identificador del dispositivo en la app).
+
+# Nodo sensor (teléfono o ESP32)
+user nodo1
+topic write smartcare/v1/devices/DEVICE_ID/status
+topic write smartcare/v1/devices/DEVICE_ID/telemetry/#
+topic write smartcare/v1/devices/DEVICE_ID/events
+topic write smartcare/v1/devices/DEVICE_ID/cmd/ack
+topic read  smartcare/v1/devices/DEVICE_ID/cmd
+topic read  smartcare/v1/devices/DEVICE_ID/config/geofences
+topic read  smartcare/v1/pair/+/request
+topic write smartcare/v1/pair/+/response
+
+# Cuidador
+user cuidador1
+topic read  smartcare/v1/devices/DEVICE_ID/status
+topic read  smartcare/v1/devices/DEVICE_ID/telemetry/#
+topic read  smartcare/v1/devices/DEVICE_ID/events
+topic read  smartcare/v1/devices/DEVICE_ID/cmd/ack
+topic write smartcare/v1/devices/DEVICE_ID/cmd
+topic readwrite smartcare/v1/devices/DEVICE_ID/config/geofences
+topic write smartcare/v1/pair/+/request
+topic read  smartcare/v1/pair/+/response

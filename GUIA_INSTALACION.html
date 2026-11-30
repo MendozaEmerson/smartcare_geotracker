@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guía de instalación — SmartCare &amp; GeoTracker</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1f2937; max-width: 860px; margin: 0 auto; padding: 0 12px; }
+  h1 { color: #0b6e99; font-size: 21pt; margin: 0 0 4px; }
+  h2 { color: #0b6e99; font-size: 14pt; border-bottom: 2px solid #0b6e99; padding-bottom: 3px; margin-top: 26px; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 16px 0 6px; page-break-after: avoid; }
+  code { font-family: Consolas, "Courier New", monospace; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-size: 9.5pt; }
+  pre { font-family: Consolas, "Courier New", monospace; background: #0f172a; color: #e2e8f0; padding: 9px 12px; border-radius: 6px; font-size: 9.5pt; white-space: pre-wrap; page-break-inside: avoid; margin: 6px 0 10px; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 9.5pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #e0f2fe; }
+  .box { border-left: 4px solid; padding: 8px 12px; border-radius: 4px; margin: 10px 0; page-break-inside: avoid; }
+  .tip { border-color: #16a34a; background: #f0fdf4; }
+  .warn { border-color: #ea580c; background: #fff7ed; }
+  .info { border-color: #0b6e99; background: #f0f9ff; }
+  .cover { border: 2px solid #0b6e99; border-radius: 8px; padding: 14px 18px; margin-bottom: 14px; }
+  .muted { color: #64748b; font-size: 9.5pt; }
+  ol li, ul li { margin: 3px 0; }
+  .check li { list-style: "☐  "; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Guía de instalación y ejecución</h1>
+  <div><b>SmartCare &amp; GeoTracker</b> — Sistema móvil IoT de teleasistencia, rastreo georreferenciado y detección de posibles caídas</div>
+  <div class="muted">UNSA · Ingeniería de Sistemas · Plataformas Emergentes 2026B · Guía para preparar una computadora Windows desde cero</div>
+</div>
+
+<div class="box info">
+<b>Qué vas a lograr:</b> instalar las herramientas, abrir el proyecto, ejecutar las pruebas en la PC e instalar la app en uno o dos teléfonos Android. <b>Tiempo estimado:</b> 1 a 2 horas la primera vez, sobre todo por las descargas (≈ 10 GB).
+</div>
+
+<h2>1. Qué necesitas</h2>
+<table>
+<tr><th>Elemento</th><th>Requisito</th><th>Notas</th></tr>
+<tr><td>Computadora</td><td>Windows 10 u 11 de 64 bits, 8 GB de RAM (16 GB recomendado)</td><td>Con 8 GB funciona, pero la primera compilación es lenta</td></tr>
+<tr><td>Espacio en disco</td><td>Al menos 15 GB libres</td><td>Flutter + Android SDK + caché de Gradle</td></tr>
+<tr><td>Internet</td><td>Estable</td><td>Para descargar herramientas y paquetes; también lo usa la app (MQTT y mapas)</td></tr>
+<tr><td>Teléfono Android</td><td>Android 8.0 o superior, con GPS</td><td>Para probar las dos partes (persona y cuidador) hacen falta <b>dos teléfonos</b></td></tr>
+<tr><td>Cable USB</td><td>Cable de <b>datos</b> (no solo de carga)</td><td>Si el teléfono no aparece, el cable suele ser el problema</td></tr>
+<tr><td>Cuentas</td><td>Ninguna para empezar</td><td>Opcionales: HiveMQ Cloud (broker privado) y Firebase (cuentas reales)</td></tr>
+</table>
+
+<h3>Programas que vas a instalar</h3>
+<table>
+<tr><th>Programa</th><th>Para qué sirve</th><th>Versión</th></tr>
+<tr><td><b>Flutter SDK</b> (incluye Dart)</td><td>Compilar y ejecutar la app</td><td><b>3.47 o superior</b> (canal stable). El proyecto exige Dart 3.13.7 o superior</td></tr>
+<tr><td><b>Android Studio</b></td><td>Trae el Android SDK, las herramientas <code>adb</code> y Java</td><td>La última versión</td></tr>
+<tr><td><b>VS Code</b> + extensión Flutter</td><td>Editor para ver y modificar el código</td><td>La última versión</td></tr>
+<tr><td>Git</td><td>Opcional: control de versiones</td><td>La última versión</td></tr>
+</table>
+
+<h2>2. Instalar Flutter</h2>
+<ol>
+<li>Abre <code>https://docs.flutter.dev/get-started/install/windows/mobile</code> y descarga el <b>ZIP del Flutter SDK</b> (canal stable).</li>
+<li>Crea la carpeta <code>C:\src</code> y extrae el ZIP ahí, de modo que quede <code>C:\src\flutter\bin\flutter.bat</code>.
+  <div class="box warn">No lo pongas en <code>C:\Program Files</code> (pide permisos de administrador) ni en rutas con espacios o tildes.</div></li>
+<li>Agrega Flutter al <b>PATH</b>: tecla Windows → escribe <i>variables de entorno</i> → <b>Editar las variables de entorno de esta cuenta</b> → selecciona <b>Path</b> → <b>Editar</b> → <b>Nuevo</b> → escribe <code>C:\src\flutter\bin</code> → <b>Aceptar</b> en todas las ventanas.</li>
+<li><b>Cierra y vuelve a abrir</b> PowerShell y comprueba:
+<pre>flutter --version</pre>
+Debe mostrar algo como <code>Flutter 3.47.x • channel stable</code> y <code>Dart 3.13.x</code>. Si tu versión es menor, ejecuta <code>flutter upgrade</code>.</li>
+</ol>
+
+<h2>3. Instalar Android Studio y el Android SDK</h2>
+<ol>
+<li>Descarga Android Studio desde <code>https://developer.android.com/studio</code> e instálalo con las opciones por defecto.</li>
+<li>Ábrelo por primera vez → <b>Standard</b> → <b>Next</b> → acepta → <b>Finish</b>. Espera la descarga del SDK (unos 3 GB).</li>
+<li>En la pantalla de bienvenida: <b>More Actions → SDK Manager</b> → pestaña <b>SDK Tools</b> → marca <b>Android SDK Command-line Tools (latest)</b> → <b>Apply</b> → <b>OK</b>.
+  <div class="box warn">Este paso se olvida con frecuencia. Sin él, <code>flutter doctor</code> muestra "cmdline-tools component is missing".</div></li>
+<li>Acepta las licencias en PowerShell, respondiendo <code>y</code> a cada pregunta:
+<pre>flutter doctor --android-licenses</pre></li>
+<li>Verifica:
+<pre>flutter doctor</pre>
+Deben aparecer con <b>[√]</b> las líneas <i>Flutter</i> y <i>Android toolchain</i>. Las advertencias sobre Visual Studio, Chrome o Linux <b>no afectan</b> a este proyecto.</li>
+</ol>
+
+<h2>4. Instalar VS Code (recomendado)</h2>
+<ol>
+<li>Descarga VS Code desde <code>https://code.visualstudio.com</code> e instálalo.</li>
+<li>Abre VS Code → icono de <b>Extensiones</b> (<code>Ctrl+Shift+X</code>) → busca <b>Flutter</b> (de Dart Code) → <b>Install</b>. También instala la extensión <i>Dart</i>.</li>
+<li>Opcional: <b>Markdown Preview Mermaid Support</b>, para ver los diagramas de la documentación.</li>
+</ol>
+
+<h2>5. Copiar el proyecto</h2>
+<ol>
+<li>Copia el archivo <code>SmartCare_GeoTracker_Proyecto_Completo.zip</code> a tu PC.</li>
+<li>Crea la carpeta <code>C:\proyectos</code>. Clic derecho sobre el ZIP → <b>Extraer todo…</b> → destino <code>C:\proyectos</code>.</li>
+<li>Debe quedar así:
+<pre>C:\proyectos\smartcare_geotracker\
+   ├── GUIA_INSTALACION.pdf     ← esta guía
+   ├── README.md
+   ├── mobile_app\               ← la aplicación Flutter (aquí se ejecuta)
+   ├── esp32_firmware\           ← firmware del ESP32 (segunda etapa)
+   ├── backend\                  ← broker Mosquitto y reglas de Firebase
+   └── documentation\            ← arquitectura, manuales, pruebas, artículo IEEE</pre></li>
+</ol>
+<div class="box tip">
+<b>Recomendación:</b> extrae el proyecto en el disco <b>C:</b>, en una ruta corta y sin espacios, como <code>C:\proyectos</code>. Si lo pones en otro disco (D:), el proyecto ya incluye el ajuste <code>kotlin.incremental=false</code> en <code>mobile_app\android\gradle.properties</code>, que evita el error de Kotlin <i>"this and base files have different roots"</i>. No lo borres.
+</div>
+<div class="box info">
+<b>Qué NO viene en el ZIP, a propósito:</b> la carpeta <code>build</code> y las cachés (se regeneran solas) y los archivos de credenciales (<code>config/env.json</code>, <code>secrets.h</code>). Nunca compartas contraseñas dentro del proyecto.
+</div>
+
+<h2>6. Preparar el proyecto y correr las pruebas en la PC</h2>
+<p>Abre <b>PowerShell</b> y ejecuta cada comando por separado:</p>
+<pre>cd C:\proyectos\smartcare_geotracker\mobile_app</pre>
+<div class="box warn">Todos los comandos <code>flutter</code> se ejecutan <b>dentro de la carpeta <code>mobile_app</code></b>. Si ves <i>"No pubspec.yaml file found"</i>, estás en otra carpeta: repite el <code>cd</code>.</div>
+<pre>flutter pub get</pre>
+<p>Descarga los paquetes del proyecto (MQTT, mapas, sensores, Firebase…). Resultado esperado: <code>Got dependencies!</code>. Puede aparecer "N packages have newer versions…": <b>es normal, no es un error</b>.</p>
+<pre>flutter test</pre>
+<p>Resultado esperado: <code>+26: All tests passed!</code> (pruebas del detector de caídas, geocercas y modelos; no necesitan teléfono).</p>
+<pre>dart run tool/mqtt_smoke_test.dart</pre>
+<p>Opcional: prueba la comunicación IoT real con el broker público. Resultado esperado: <code>Resultado: 6 OK, 0 fallas</code>.</p>
+
+<h2>7. Preparar el teléfono Android</h2>
+<ol>
+<li><b>Ajustes → Acerca del teléfono</b> → toca <b>Número de compilación</b> 7 veces hasta que aparezca "Ya eres desarrollador".
+  <span class="muted">(Samsung: Acerca del teléfono → Información de software. Xiaomi: Versión de MIUI/HyperOS.)</span></li>
+<li><b>Ajustes → Opciones de desarrollador</b> → activa <b>Depuración por USB</b>. En Xiaomi activa también <b>Instalar vía USB</b>.</li>
+<li>Conecta el cable. En el teléfono aparece <i>¿Permitir depuración USB?</i> → marca <b>Permitir siempre</b> → <b>Aceptar</b>.</li>
+<li>Comprueba en la PC:
+<pre>flutter devices</pre>
+Debe aparecer el modelo de tu teléfono (por ejemplo <code>SM A256E (mobile) • android-arm64</code>).</li>
+</ol>
+
+<h2>8. Ejecutar la aplicación</h2>
+<pre>flutter run</pre>
+<ul>
+<li>La <b>primera vez tarda de 3 a 10 minutos</b> (Gradle descarga dependencias). Las siguientes, menos de un minuto.</li>
+<li>Durante la compilación verás mensajes como <code>warning: [options] source value 8 is obsolete</code> o <code>uses or overrides a deprecated API</code>. <b>Son normales y no son errores.</b></li>
+<li>Al terminar se instala y abre <b>SmartCare</b> en el teléfono. En la terminal: <code>r</code> = recargar cambios, <code>q</code> = salir.</li>
+<li>En VS Code: <b>File → Open Folder</b> → <code>mobile_app</code> → abrir <code>lib/main.dart</code> → <b>F5</b>.</li>
+</ul>
+<div class="box tip">
+<b>Instalar sin cable en otro teléfono:</b> ejecuta <code>flutter build apk --debug</code>. El instalador queda en <code>mobile_app\build\app\outputs\flutter-apk\app-debug.apk</code>. Cópialo al teléfono, ábrelo y permite "instalar apps de origen desconocido".
+</div>
+
+<h2>9. Usar la app con dos teléfonos</h2>
+<table>
+<tr><th>Teléfono 1 — persona monitoreada</th><th>Teléfono 2 — familiar o cuidador</th></tr>
+<tr><td>
+<ol>
+<li>"Soy la persona que recibe apoyo"</li>
+<li>Escribir el nombre → aceptar el <b>consentimiento</b></li>
+<li>Activar <b>Monitoreo</b> → aceptar los permisos de ubicación y notificaciones</li>
+<li>Tocar <b>Vincular a un familiar</b> → aparece un código de 6 dígitos</li>
+<li>Cuando llegue la solicitud → <b>Aceptar</b></li>
+<li>Probar el <b>SOS</b> (mantener pulsado 1 s)</li>
+</ol>
+</td><td>
+<ol>
+<li>"Soy familiar o cuidador"</li>
+<li>Escribir el nombre</li>
+<li>Escribir el código del teléfono 1 → <b>Enviar solicitud</b></li>
+<li>Pestaña <b>Mapa</b> → "Ubicación actual" o "Seguimiento"</li>
+<li><b>Alertas</b>: historial · <b>Geocercas</b>: zona segura · <b>Dispositivo</b>: estado y tiempos medidos</li>
+<li>Al recibir un SOS: sirena y pantalla roja → <b>Atendido</b></li>
+</ol>
+</td></tr>
+</table>
+<p>Para probar la detección de caídas sin caerse: teléfono 1 → icono 📡 <b>Diagnóstico del nodo</b> → <b>Modo de prueba</b> → "Caída + quedar en el suelo". Deja pasar los 15 s y la alerta llega marcada <b>[PRUEBA]</b>.</p>
+
+<h2>10. Configuración opcional (broker privado y Firebase)</h2>
+<p>Sin configurar nada, la app usa el <b>broker MQTT público de prueba</b> (<code>broker.hivemq.com</code>, sin cifrar) y el <b>modo demo local</b> (sin cuentas en la nube). Sirve para demostrar, pero <b>no para datos reales</b>; la app lo advierte en pantalla.</p>
+<h3>Broker privado HiveMQ Cloud (gratuito)</h3>
+<ol>
+<li>Crea una cuenta en <code>https://console.hivemq.cloud</code> → <b>Serverless (Free)</b> → copia el <b>Cluster URL</b>.</li>
+<li><b>Access Management</b> → crea un usuario y contraseña con permiso <i>Publish and Subscribe</i>.</li>
+<li>En <b>los dos teléfonos</b>: ⚙ Configuración → <b>Cambiar broker</b> → Host = Cluster URL, Puerto 8883, TLS activado, usuario y contraseña → <b>Guardar y reconectar</b>.</li>
+</ol>
+<h3>Firebase (cuentas con correo y contraseña, historial en la nube)</h3>
+<p>Sigue <code>documentation/technical_manual/06_configurar_broker_y_firebase.md</code>. En resumen: crea el proyecto en Firebase, activa Authentication (correo) y Firestore, pega las reglas de <code>backend/firebase/firestore.rules</code>, copia <code>mobile_app/config/env.example.json</code> como <code>env.json</code>, complétalo y ejecuta:</p>
+<pre>flutter run --dart-define-from-file=config/env.json</pre>
+<div class="box warn"><code>env.json</code> contiene claves: <b>no lo subas a GitHub ni lo envíes por chat</b>. Cada integrante crea el suyo.</div>
+<h3>Broker local Mosquitto (laboratorio, opcional)</h3>
+<p>Requiere Docker Desktop. En <code>backend\mqtt\mosquitto</code> ejecuta <code>docker compose up -d</code> y en los teléfonos usa la IP de tu PC (<code>ipconfig</code>), puerto 1883, sin TLS. Los teléfonos deben estar en la misma red Wi-Fi.</p>
+
+<h2>11. Solución de problemas</h2>
+<table>
+<tr><th>Mensaje o síntoma</th><th>Causa</th><th>Solución</th></tr>
+<tr><td><code>'flutter' no se reconoce como comando</code></td><td>Flutter no está en el PATH</td><td>Repetir el paso 2.3 y <b>reabrir</b> PowerShell</td></tr>
+<tr><td><code>No pubspec.yaml file found</code></td><td>Carpeta equivocada</td><td><code>cd C:\proyectos\smartcare_geotracker\mobile_app</code></td></tr>
+<tr><td><code>The current Dart SDK version is X… requires ^3.13.7</code></td><td>Flutter antiguo</td><td><code>flutter upgrade</code></td></tr>
+<tr><td><code>cmdline-tools component is missing</code></td><td>Faltan las herramientas de línea de comandos</td><td>Paso 3.3</td></tr>
+<tr><td><code>Android license status unknown</code></td><td>Licencias sin aceptar</td><td><code>flutter doctor --android-licenses</code></td></tr>
+<tr><td><code>No connected devices</code> / <code>unauthorized</code></td><td>Cable, depuración USB o permiso</td><td>Cambiar el cable o el puerto; desbloquear el teléfono y aceptar "Permitir depuración USB"</td></tr>
+<tr><td><code>INSTALL_FAILED_USER_RESTRICTED</code> (Xiaomi)</td><td>Bloqueo de instalación por USB</td><td>Opciones de desarrollador → Instalar vía USB</td></tr>
+<tr><td><code>this and base files have different roots</code></td><td>Proyecto y caché en discos distintos</td><td>Verificar que <code>android/gradle.properties</code> tenga <code>kotlin.incremental=false</code>, luego <code>flutter clean</code> y <code>flutter run</code></td></tr>
+<tr><td>La compilación falla con un error raro de Gradle</td><td>Caché corrupta o descarga cortada</td><td><code>flutter clean</code> → <code>flutter pub get</code> → <code>flutter run</code> (con Internet)</td></tr>
+<tr><td>El indicador dice "Error de conexión" (MQTT)</td><td>Sin Internet o datos del broker incorrectos</td><td>Revisar la conexión; ambos teléfonos deben usar el <b>mismo</b> broker</td></tr>
+<tr><td>El código de vínculo "no responde"</td><td>Brokers distintos o app cerrada</td><td>Los dos teléfonos conectados al mismo broker y con la app abierta</td></tr>
+<tr><td>No llegan alertas con la pantalla apagada</td><td>Ahorro de batería del fabricante</td><td>Ajustes → Batería → SmartCare → Sin restricciones; permitir notificaciones</td></tr>
+<tr><td>El mapa sale gris</td><td>Sin Internet en el teléfono del cuidador</td><td>Conectar a Wi-Fi o datos (los mapas de OpenStreetMap se descargan en línea)</td></tr>
+</table>
+
+<h2>12. Lista de verificación final</h2>
+<ul class="check">
+<li><code>flutter doctor</code> muestra [√] en Flutter y Android toolchain</li>
+<li><code>flutter pub get</code> termina con "Got dependencies!"</li>
+<li><code>flutter test</code> muestra "All tests passed!"</li>
+<li><code>flutter devices</code> muestra el teléfono</li>
+<li><code>flutter run</code> abre la app SmartCare</li>
+<li>Los dos teléfonos muestran "Conectado (MQTT)" y quedan vinculados</li>
+<li>El SOS del teléfono 1 hace sonar la alarma en el teléfono 2</li>
+</ul>
+
+<h2>13. Dónde leer más</h2>
+<table>
+<tr><th>Documento</th><th>Contenido</th></tr>
+<tr><td><code>README.md</code></td><td>Resumen, estado y estructura del proyecto</td></tr>
+<tr><td><code>documentation/user_manual/manual_de_usuario.md</code></td><td>Uso de la app y demostración en clase de 10 minutos</td></tr>
+<tr><td><code>documentation/technical_manual/04_nodo_sensor.md</code></td><td>GPS, acelerómetro y algoritmo de detección de caídas explicados desde cero</td></tr>
+<tr><td><code>documentation/technical_manual/05_comunicacion_iot_mqtt.md</code></td><td>MQTT, tópicos, vinculación y seguridad</td></tr>
+<tr><td><code>documentation/technical_manual/06_configurar_broker_y_firebase.md</code></td><td>HiveMQ Cloud, Mosquitto y Firebase paso a paso</td></tr>
+<tr><td><code>documentation/testing/</code></td><td>Plantillas de pruebas (nodo sensor, sistema, usabilidad SUS)</td></tr>
+<tr><td><code>documentation/hardware/esp32_conexiones.md</code></td><td>Componentes, costos y conexiones del ESP32 (segunda etapa)</td></tr>
+<tr><td><code>documentation/ieee_article/</code></td><td>Artículo IEEE (LaTeX y PDF)</td></tr>
+</table>
+
+<p class="muted">Aviso: prototipo académico. El detector de caídas es experimental y no es un dispositivo médico.</p>
+</body>
+</html>

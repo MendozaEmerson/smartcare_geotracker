@@ -1,0 +1,16 @@
+# Broker MQTT local para laboratorio (Eclipse Mosquitto en Docker).
+#
+#   cd backend/mqtt/mosquitto
+#   docker compose up -d
+#
+# Puertos: 1883 (MQTT). Los teléfonos deben estar en la MISMA red Wi-Fi que
+# el PC y usar como host la IP del PC (ipconfig → "Dirección IPv4").
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: smartcare-mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./config:/mosquitto/config
+    restart: unless-stopped
