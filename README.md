@@ -1,248 +1,293 @@
 # SmartCare & GeoTracker
 
-Sistema Movil IoT de Teleasistencia, Rastreo Georreferenciado en Tiempo Real y Deteccion Temprana de Incidentes para Personas en Situacion de Vulnerabilidad y Desorientacion.
+<div align="center">
+
+![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20IoT%20Edge-02569B?style=for-the-badge)
+![Flutter](https://img.shields.io/badge/Flutter-3.19+-02569B?style=for-the-badge&logo=flutter&logoColor=white)
+![Dart](https://img.shields.io/badge/Dart-3.3+-0175C2?style=for-the-badge&logo=dart&logoColor=white)
+![MQTT](https://img.shields.io/badge/MQTT-v5.0%20TLS-660066?style=for-the-badge&logo=mqtt&logoColor=white)
+![HiveMQ](https://img.shields.io/badge/HiveMQ-Cloud%20TLS-FFC000?style=for-the-badge&logo=hivemq&logoColor=black)
+![Firebase](https://img.shields.io/badge/Firebase-Firestore%20%26%20Auth-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)
+![ESP32](https://img.shields.io/badge/ESP32-C%2B%2B%20Firmware-E7352C?style=for-the-badge&logo=espressif&logoColor=white)
+![OpenStreetMap](https://img.shields.io/badge/OpenStreetMap-GPS%20Tracking-7EBC6F?style=for-the-badge&logo=openstreetmap&logoColor=white)
+![License](https://img.shields.io/badge/License-Open%20Source-228B22?style=for-the-badge)
+
+<p align="center">
+  <b>Sistema Movil IoT de Teleasistencia, Rastreo Georreferenciado en Tiempo Real y Deteccion Temprana de Incidentes</b><br>
+  <i>Plataforma de alta resiliencia diseñada para el acompañamiento y proteccion de personas en situacion de vulnerabilidad y desorientacion espacial.</i>
+</p>
+
+</div>
 
 ---
 
-## Integrantes del Proyecto
+## Equipo de Desarrollo
 
-- Marco Antonio Ponce de Leon Aguilar
-- Claudia Asuncion Contreras Mamani
-- Emerson Danny Mendoza Hilasaca
+| Integrante | Rol en el Proyecto |
+| :--- | :--- |
+| **Marco Antonio Ponce de Leon Aguilar** | Desarrollo Frontend, UI/UX Cuidador, Integracion Cartografica y Alarmas |
+| **Claudia Asuncion Contreras Mamani** | Nodo Sensor Cinemático, Algoritmo de Deteccion de Caidas y Evaluacion de Geocercas |
+| **Emerson Danny Mendoza Hilasaca** | Infraestructura de Comunicaciones Cloud, Contratos MQTT v5.0 y Resiliencia Offline-First |
 
 ---
 
 ## 1. Introduccion
 
-SmartCare & GeoTracker es una plataforma movil distribuida de teleasistencia basada en el Internet de las Cosas (IoT), diseñada para brindar acompañamiento continuo, monitoreo cinematico y localizacion en tiempo real a personas en situacion de vulnerabilidad motriz o cognitiva (como adultos mayores o personas con episodios de desorientacion espacial).
+**SmartCare & GeoTracker** es una solucion ciberfisica distribuida que combina computacion en el borde (*Edge Computing*), redes de sensores moviles (*Mobile Sensing*) y mensajeria reactiva ultraligera mediante el protocolo **MQTT v5.0 sobre TLS 8883**. 
 
-El sistema desacopla la adquisicion sensorial, el transporte de datos y la visualizacion mediante una arquitectura cliente-servidor reactiva sobre el protocolo MQTT v5.0. Una sola aplicacion movil desarrollada en Flutter opera bajo dos roles independientes: el rol de Persona Monitoreada (que convierte el smartphone en un nodo sensor IoT con computacion en el borde) y el rol de Cuidador o Familiar (que supervisa la telemetria, recibe alarmas de rescate y gestiona zonas seguras sobre mapas interactivos).
-
----
-
-## 2. Caracteristicas Principales
-
-- Doble rol en una sola aplicacion:
-  Permite seleccionar en la pantalla inicial si el telefono funcionara como nodo sensor de la persona que recibe apoyo o como consola de supervision del familiar o cuidador.
-
-- Deteccion cinematica de caidas en el borde (Edge Computing):
-  El nodo procesa continuamente la acelerometria triaxial a 50 Hz mediante una maquina de estados determinista de cuatro etapas:
-  1. Caida libre: deteccion de desgravitacion por debajo de 0.6 g durante al menos 60 ms.
-  2. Impacto: registro de desaceleracion brusca por encima de 2.5 g en una ventana menor o igual a 1000 ms tras la caida libre.
-  3. Ventana de asentamiento: filtrado de 1000 ms para absorber rebotes mecanicos del dispositivo.
-  4. Evaluacion de quietud y cambio postural: verificacion de inmovilidad posterior (desviacion estandar menor o igual a 1.2 m/s²) y cambio angular de orientacion de al menos 45 grados mediante producto escalar vectorial.
-
-- Prevencion de falsas alarmas (Pre-alarma de 15 segundos):
-  Ante un impacto sospechoso, la aplicacion despliega un dialogo modal prioritario con vibracion y cuenta regresiva de 15 segundos. Si la persona presiona "Estoy bien", el evento se descarta localmente sin perturbar al cuidador. Si expira el tiempo o se presiona "Necesito ayuda", se despacha la alerta de auxilio con la ubicacion satelital inmediata.
-
-- Boton de panico SOS:
-  Boton fisico virtual de alta visibilidad que requiere una pulsacion sostenida de 1.0 segundo con retroalimentacion haptica para evitar pulsaciones accidentales.
-
-- Rastreo satelital GNSS continuo y bajo demanda:
-  Renderizado cartografico en tiempo real sobre OpenStreetMap mediante vectores y teselas cacheadas. Dispone de modo centinela (actualizacion cada 10 s) y modo seguimiento intensivo (actualizacion cada 3 s).
-
-- Geocercas preventivas con histeresis espacial:
-  Permite al cuidador definir zonas seguras circulares (por ejemplo, el hogar). La evaluacion geometrica se realiza en el nodo sensor mediante la formula de Haversine con una banda de histeresis de 10 metros (+/- 10 m) para eliminar oscilaciones espurias provocadas por ruido satelital.
-
-- Mensajeria reactiva ultraligera MQTT v5.0:
-  Comunicacion asincrona sobre sockets seguros TLS (puerto 8883) hacia brokers MQTT (HiveMQ Cloud o Mosquitto). Entrega de eventos criticos con Calidad de Servicio QoS 1 y deteccion automatica de desconexion repentina mediante mensajes Last Will and Testament (LWT).
-
-- Resiliencia ante caidas de red (Offline-First):
-  Buffer local de almacenamiento y reenvio (Store-and-Forward). Si el smartphone entra en una zona sin cobertura celular, las alertas se serializan en almacenamiento local persistente con su marca temporal original y se drenan ordenadamente en rafaga al reanudar la conexion.
-
-- Emparejamiento seguro con consentimiento:
-  Vinculacion directa entre dispositivos mediante codigos efimeros de 6 digitos y autorizacion explicita en pantalla por parte de la persona monitoreada.
-
-- Extensibilidad hacia hardware dedicado (ESP32):
-  El repositorio incluye el firmware en C++ para microcontroladores ESP32 con sensor inercial MPU6050 y modulo GPS u-blox NEO-6M, respetando exactamente el mismo contrato de topicos MQTT y esquemas JSON.
+La arquitectura unifica en una sola aplicacion dos roles operativos claramente diferenciados:
+1. **Rol Persona Monitoreada:** Transforma el smartphone en un nodo sensor periferico que muestrea acelerometria a 50 Hz, detecta caidas en tiempo real y calcula violaciones de geocercas mediante algoritmos trigonometricos locales.
+2. **Rol Familiar / Cuidador:** Proporciona un centro de mando visual con renderizado cartografico vectorial sobre OpenStreetMap, trazado de rutas historicas, notificaciones acusticas de emergencia y envio de comandos de localizacion bajo demanda.
 
 ---
 
-## 3. Arquitectura del Sistema
+## 2. Arquitectura del Sistema
 
-```text
-[ NODO SENSOR: Telefono Persona ]          [ CAPA CLOUD ]                 [ TERMINAL CUIDADOR ]
- - Sensores MEMS (50 Hz)                     - Broker MQTT TLS 8883        - Mapa OpenStreetMap
- - Fused Location GNSS                       (HiveMQ Cloud / Mosquitto)    - Sirena y Alertas
- - FallDetector (Maquina de estados)  <--->  Topicos smartcare/v1/   <---> - Gestion de Geocercas
- - Evaluador de Geocercas (Haversine)        - Firestore (Opcional)        - Consola de Latencia
- - Cola Offline persistente
+La solucion se fundamenta en un modelo desacoplado en tres capas bajo el estandar metodologico **SSD (Subsystem Specification & Design)**:
+
+```mermaid
+flowchart TB
+    %% Estilos de Nodos
+    classDef edgeClass fill:#E8F0FE,stroke:#1A73E8,stroke-width:2px,color:#0D47A1;
+    classDef cloudClass fill:#F3E8FD,stroke:#7B1FA2,stroke-width:2px,color:#4A148C;
+    classDef appClass fill:#E6F4EA,stroke:#188038,stroke-width:2px,color:#137333;
+    classDef extClass fill:#FFF8E1,stroke:#F57F17,stroke-width:2px,color:#E65100;
+
+    subgraph CAPA_EDGE ["CAPA 1: PERCEPCION Y BORDE (Edge Sensing Layer)"]
+        direction TB
+        subgraph SMARTPHONE ["Smartphone Android (Nodo Sensor)"]
+            ACC["Acelerometro MEMS Triaxial<br/><b>50 Hz</b> (dt = 20 ms)"]:::edgeClass
+            GNSS["Receptor GNSS Satelital<br/><b>Fused Location Provider</b>"]:::edgeClass
+            DETECTOR["Motor de Deteccion de Caidas<br/><b>Maquina de Estados Finitos</b>"]:::edgeClass
+            GEOCERCA["Evaluador de Geocercas<br/><b>Haversine + Histeresis 10 m</b>"]:::edgeClass
+            BUFFER["Almacenamiento Local Offline<br/><b>Store-and-Forward (SQLite)</b>"]:::edgeClass
+            
+            ACC --> DETECTOR
+            GNSS --> GEOCERCA
+            DETECTOR --> BUFFER
+            GEOCERCA --> BUFFER
+        end
+
+        subgraph ESP32 ["Prototipo Wearable Opcional"]
+            ESP_DEV["ESP32 DevKit V1<br/>MPU6050 + NEO-6M + SOS"]:::extClass
+        end
+    end
+
+    subgraph CAPA_CLOUD ["CAPA 2: COMUNICACIONES CLOUD Y BROKERAGE"]
+        direction TB
+        BROKER[("Broker MQTT v5.0 (HiveMQ Cloud)<br/><b>Puerto TLS 8883 | QoS 1 | LWT</b>")]:::cloudClass
+        FIRESTORE[("Cloud Firestore<br/><b>Historico Inmutable de Eventos</b>")]:::cloudClass
+        AUTH["Firebase Authentication<br/><b>Gestion Criptografica de Usuarios</b>"]:::cloudClass
+        
+        BROKER <--> FIRESTORE
+    end
+
+    subgraph CAPA_SUPERVISION ["CAPA 3: SUPERVISION Y ASISTENCIA (Caregiver Layer)"]
+        direction TB
+        subgraph APP_CUIDADOR ["Terminal del Cuidador Primario"]
+            MAPA["Visor Cartografico Vectorial<br/><b>OpenStreetMap / flutter_map</b>"]:::appClass
+            ALERTAS["Consola de Alarmas Criticas<br/><b>Sirena Acustica + Pantalla Roja</b>"]:::appClass
+            ZONAS["Gestion Tactil de Geocercas<br/><b>Radio Dinamico 50 m - 1000 m</b>"]:::appClass
+            TELEMETRIA["Diagnostico de Enlace<br/><b>Ping RTT + Estado de Bateria</b>"]:::appClass
+        end
+    end
+
+    %% Conexiones principales
+    SMARTPHONE <-- "MQTT TLS 8883<br/>smartcare/v1/devices/{id}/*" --> BROKER
+    ESP32 <-- "Mismo Contrato de Topicos" --> BROKER
+    BROKER <-- "Suscripcion Reactiva QoS 1<br/>Comandos RPC (/cmd)" --> APP_CUIDADOR
+    APP_CUIDADOR -.-> AUTH
 ```
 
-### Contrato de Topicos MQTT (smartcare/v1/)
+---
 
-- `smartcare/v1/devices/{id}/status`: Estado de conectividad, bateria y GPS (Retenido, Last Will).
-- `smartcare/v1/devices/{id}/telemetry/location`: Coordenadas de latitud, longitud, precision y velocidad (Retenido).
-- `smartcare/v1/devices/{id}/telemetry/accel`: Resumen de magnitud acelerometrica a 1 Hz.
-- `smartcare/v1/devices/{id}/events`: Notificaciones de caidas, SOS y salidas de geocerca (QoS 1).
-- `smartcare/v1/devices/{id}/cmd`: Comandos remotos del cuidador al nodo (solicitud de posicion, tracking, ping).
-- `smartcare/v1/devices/{id}/cmd/ack`: Respuestas de confirmacion emitidas por el nodo sensor.
-- `smartcare/v1/devices/{id}/config/geofences`: Configuracion de zonas seguras enviada al nodo (Retenido).
-- `smartcare/v1/pair/{codigo}/request`: Solicitud de emparejamiento iniciada por el cuidador.
-- `smartcare/v1/pair/{codigo}/response`: Respuesta de aceptacion emitida por el nodo sensor.
+## 3. Matriz de Topicos y Contratos MQTT (smartcare/v1/)
+
+| Topico | Direccion | QoS / Retencion | Contenido del Payload JSON |
+| :--- | :---: | :---: | :--- |
+| `devices/{id}/status` | Nodo $\rightarrow$ Cuidador | QoS 1 / Retenido | `deviceId`, `online` (bool), `battery` (%), `charging` (bool), `gpsStatus` |
+| `devices/{id}/telemetry/location` | Nodo $\rightarrow$ Cuidador | QoS 0 / Retenido | `deviceId`, `latitude`, `longitude`, `accuracy` (m), `speed`, `timestamp` |
+| `devices/{id}/telemetry/accel` | Nodo $\rightarrow$ Cuidador | QoS 0 / No Retenido | `deviceId`, `svm` (g), `peakSvm`, `sampleCount` (Resumen sintetico a 1 Hz) |
+| `devices/{id}/events` | Nodo $\rightarrow$ Cuidador | QoS 1 / No Retenido | `eventId`, `type` (`sos`, `fall`, `geofence_exit`), `severity`, `payload` |
+| `devices/{id}/cmd` | Cuidador $\rightarrow$ Nodo | QoS 1 / No Retenido | `commandId`, `cmd` (`request_location`, `start_tracking`, `ping`), `senderId` |
+| `devices/{id}/cmd/ack` | Nodo $\rightarrow$ Cuidador | QoS 1 / No Retenido | `commandId`, `status` (`ok`, `error`, `unauthorized`), `timestamp` |
+| `devices/{id}/config/geofences` | Cuidador $\rightarrow$ Nodo | QoS 1 / Retenido | `deviceId`, `geofences`: `[{id, name, lat, lng, radiusMeters, enabled}]` |
+| `pair/{codigo}/request` | Cuidador $\rightarrow$ Nodo | QoS 1 / No Retenido | `code` (PIN 6 digitos), `caregiverId`, `caregiverName`, `timestamp` |
+| `pair/{codigo}/response` | Nodo $\rightarrow$ Cuidador | QoS 1 / No Retenido | `code`, `deviceId`, `accepted` (bool), `timestamp` |
 
 ---
 
-## 4. Requisitos Previos
+## 4. Algoritmo de Deteccion de Caidas
 
-Para compilar, ejecutar y probar la aplicacion se requiere:
+El algoritmo ejecuta localmente en el smartphone un procesamiento determinista en cuatro fases cinemáticas con el objetivo de eliminar falsos positivos producidos por actividades cotidianas vigorosas:
 
-1. Sistema Operativo:
-   - Windows 10/11, macOS o Linux.
-2. Herramientas de Desarrollo:
-   - Flutter SDK (version 3.19 o superior).
-   - Dart SDK (version 3.3 o superior, incluido con Flutter).
-   - Android Studio con Android SDK Platform 34 y herramientas de linea de comandos instaladas.
-   - Java Development Kit (JDK 17 recomendado o JDK 11+).
-3. Dispositivos de Prueba:
-   - Dos telefonos inteligentes con sistema operativo Android 7.0 (API 24) o superior, con receptor GPS y sensor acelerometro fisico.
-   - Alternativamente, un telefono fisico y un emulador Android (AVD) con acelerometro emulado.
-   - Cable de datos USB y modo de Depuracion USB activado en las opciones de desarrollador de cada dispositivo.
-4. Conectividad:
-   - Conexion a Internet activa (Wi-Fi o datos moviles) para comunicar ambos dispositivos con el broker MQTT.
-
----
-
-## 5. Instalacion y Puesta en Marcha Paso a Paso
-
-### Paso 1: Clonar o situarse en el directorio del proyecto
-
-Abra una terminal (PowerShell o Git Bash) y navegue a la carpeta del proyecto:
-
-```bash
-cd SmartCare_GeoTracker_Proyecto_Completo/smartcare_geotracker
+```mermaid
+flowchart TD
+    A["<b>Monitoreo Basal (50 Hz)</b><br/>Vector Magnitud: |a| = sqrt(ax² + ay² + az²) / 9.80665"] --> B{"¿Caida Libre?<br/>|a| < 0.6 g durante >= 60 ms"}
+    B -- No --> A
+    B -- Si --> C["<b>Fase de Caida Libre</b><br/>Cronometro activado (Ventana <= 1000 ms)"]
+    C --> D{"¿Impacto Fuerte?<br/>|a| >= 2.5 g"}
+    D -- No (Tiempo > 1 s) --> A
+    D -- Si --> E["<b>Fase de Asentamiento</b><br/>Espera de 1000 ms para atenuar rebotes mecánicos"]
+    E --> F["<b>Ventana Deslizante de Quietud (1500 ms)</b><br/>Calculo de estabilidad e inclinacion"]
+    F --> G{"¿Criterios de Reposo?<br/>1. sigma_SVM <= 1.2 m/s²<br/>2. Delta_theta >= 45 grados"}
+    G -- No (Sigue en movimiento) --> H["<b>Descarte AVD</b><br/>Actividad cotidiana o reincorporacion inmediata"]
+    H --> A
+    G -- Si (Inmovilidad confirmada) --> I["<b>Pre-Alarma en Pantalla (15 segundos)</b><br/>Vibracion haptica continua y advertencia acustica"]
+    I --> J{"¿Respuesta de Usuario?"}
+    J -- Presiona 'Estoy bien' --> K["<b>Falsa Alarma Descartada</b><br/>Registro local (fall_dismissed)"]
+    K --> A
+    J -- Presiona 'Ayuda' o Expira Tiempo --> L["<b>DESPACHO DE EMERGENCIA MQTT (QoS 1)</b><br/>Envio de alerta critica con ubicacion GNSS al Cuidador"]
 ```
 
-### Paso 2: Verificar la instalacion de Flutter y Android
+---
 
-Compruebe que el entorno de desarrollo este en orden:
+## 5. Requisitos del Sistema
+
+### Entorno de Desarrollo
+- **Flutter SDK:** Version `3.19.0` o superior.
+- **Dart SDK:** Version `3.3.0` o superior (integrado en Flutter).
+- **Android Studio / VS Code:** Con extensiones oficiales de Flutter y Dart.
+- **JDK:** Java Development Kit 17 o superior.
+- **Android SDK:** Platform API 34, Android Build Tools y Google Play Services.
+
+### Dispositivos de Destino
+- **Sistema Operativo:** Android 7.0 (API nivel 24) o superior.
+- **Sensores de Hardware:** Sensor inercial acelerometro triaxial y receptor satelital GNSS/GPS activo.
+- **Conectividad:** Enlace de datos a Internet (Wi-Fi o red celular 4G/5G).
+
+---
+
+## 6. Guia de Instalacion y Ejecucion Paso a Paso
+
+### 1. Clonar y verificar el entorno
 
 ```bash
+git clone https://github.com/MendozaEmerson/smartcare_geotracker.git
+cd smartcare_geotracker
 flutter doctor
 ```
 
-Asegurese de que Flutter y la cadena de herramientas de Android figuren marcados como correctos.
-
-### Paso 3: Descargar dependencias del proyecto
-
-Ingrese a la carpeta de la aplicacion movil e instale los paquetes de dependencias:
+### 2. Instalar dependencias del proyecto
 
 ```bash
 cd mobile_app
 flutter pub get
 ```
 
-### Paso 4: Ejecutar la suite de pruebas unitarias
+### 3. Ejecutar la suite de pruebas unitarias
 
-Verifique el correcto funcionamiento de los modelos de datos, detector de caidas, evaluador de geocercas y contratos JSON:
+Verifica la integridad de los modelos de datos, contratos JSON, logica del detector cinemático y evaluacion de geocercas:
 
 ```bash
 flutter test
 ```
 
-Todas las pruebas deben concluir satisfactoriamente (26/26 pruebas aprobadas).
+> [!NOTE]
+> La suite consta de **26 casos de prueba automatizados**, los cuales deben aprobar al 100% sin advertencias.
 
-### Paso 5: Probar la conectividad con el Broker MQTT (Smoke Test)
+### 4. Validar comunicacion telemétrica con el Broker MQTT
 
-Antes de instalar en los dispositivos, puede validar la comunicacion con el broker MQTT desde la consola del computador ejecutando:
+Antes de desplegar en dispositivos moviles, verifique la conectividad con el broker en la nube mediante el script de prueba integrado:
 
 ```bash
 dart run tool/mqtt_smoke_test.dart
 ```
 
-Este script simula el ciclo de vida completo de un nodo sensor: conexion TLS, publicacion de estado, despacho de evento SOS con QoS 1, recepcion de comando remoto y medicion de latencias.
+### 5. Ejecutar la aplicacion en dispositivos Android
 
-### Paso 6: Conectar los dispositivos moviles por USB
+Conecte dos smartphones mediante cable USB con la **Depuracion USB** activada:
 
-1. Conecte el primer telefono (que funcionara como Persona Monitoreada).
-2. Verifique que sea detectado por el sistema:
-   ```bash
-   flutter devices
-   ```
-3. Ejecute la aplicacion en el primer dispositivo:
-   ```bash
-   flutter run -d <ID_DEL_DISPOSITIVO_1>
-   ```
-4. Conecte el segundo telefono (que funcionara como Cuidador) y lance la aplicacion en una segunda ventana de terminal:
-   ```bash
-   flutter run -d <ID_DEL_DISPOSITIVO_2>
-   ```
+```bash
+# Listar los identificadores de dispositivos conectados
+flutter devices
 
-Nota alternativa: Tambien puede compilar el archivo instalador APK y transferirlo directamente a los dispositivos:
+# Iniciar el Nodo Sensor en el Telefono 1
+flutter run -d <ID_DISPOSITIVO_1>
+
+# En otra terminal, iniciar la App Cuidador en el Telefono 2
+flutter run -d <ID_DISPOSITIVO_2>
+```
+
+### 6. Compilar el archivo binario instalador (APK Debug)
+
+Para instalar manualmente la aplicacion sin requerir el cable USB conectado:
 
 ```bash
 flutter build apk --debug
 ```
-
-El archivo generado se encontrara en: `build/app/outputs/flutter-apk/app-debug.apk`.
-
----
-
-## 6. Guia de Uso y Demostracion
-
-### Configuracion del Telefono de la Persona Monitoreada (Nodo Sensor)
-
-1. En la pantalla de bienvenida, seleccione: "Soy la persona que recibe apoyo".
-2. Ingrese el nombre del usuario (o inicie sesion si cuenta con credenciales).
-3. Lea y marque la casilla de consentimiento informado para continuar.
-4. En el panel principal:
-   - Conceda los permisos de ubicacion satelital solicitados por el sistema ("Permitir todo el tiempo" o "Mientras la app esta en uso").
-   - Active el interruptor de "Monitoreo Activo". Verifique que los indicadores superiores muestren "MQTT Conectado" y "GPS Concedido".
-   - Pulse en "Vincular a un familiar": se generara en pantalla un codigo de 6 digitos (por ejemplo, `749201`).
-   - El icono superior de antena permite acceder a la vista "Sensor Lab" para visualizar las lecturas del acelerometro triaxial a 50 Hz en tiempo real.
-
-### Configuracion del Telefono del Familiar o Cuidador
-
-1. En la pantalla de bienvenida, seleccione: "Soy familiar o cuidador".
-2. Ingrese el nombre del cuidador.
-3. En la opcion "Vincular dispositivo", escriba el codigo de 6 digitos que muestra el telefono de la persona monitoreada y presione "Enviar solicitud".
-4. En el telefono de la persona aparecera un dialogo de autorizacion. Pulse "Aceptar".
-5. Una vez enlazados, el cuidador dispondra de cuatro secciones:
-   - Mapa: visualizacion en tiempo real de la posicion de la persona, radio de incertidumbre de precision y trazado del recorrido. Botones para solicitar ubicacion inmediata o activar seguimiento continuo cada 3 segundos.
-   - Alertas: historial cronologico de eventos recibidos con acceso cartografico directo al punto de origen.
-   - Geocercas: creacion de zonas seguras sobre el mapa ajustando el radio con el control deslizante.
-   - Dispositivo: diagnostico de bateria, enlace de red, ejecucion de ping telemétrico y mediciones de tiempo de viaje redondo (RTT).
-
-### Verificacion de Respuestas ante Emergencias
-
-- Prueba de SOS: En el telefono de la persona monitoreada, mantenga presionado el boton rojo SOS durante 1 segundo. En el telefono del cuidador sonara de inmediato una sirena de alarma y aparecera la pantalla roja de auxilio con las coordenadas de rescate. Al presionar "Atendido", la sirena se silenciara y el nodo recibira confirmacion de asistencia.
-- Prueba de Caida: Simule un impacto brusco con el dispositivo y mantengalo en reposo horizontal. Aparecera la pantalla modal "¿Estas bien?" con cuenta regresiva de 15 segundos antes de transmitir la alarma automatica.
+*El archivo generado se ubica en:* `mobile_app/build/app/outputs/flutter-apk/app-debug.apk`.
 
 ---
 
-## 7. Estructura del Repositorio
+## 7. Flujo de Operacion y Casos de Uso
 
-```text
-smartcare_geotracker/
-├── mobile_app/                  # Aplicacion multiplataforma Flutter
-│   ├── android/                 # Configuracion nativa de Android, permisos y servicios
-│   ├── assets/                  # Iconos y recursos graficos
-│   ├── config/                  # Plantillas de configuracion de entorno
-│   ├── lib/                     # Codigo fuente Dart
-│   │   ├── core/                # Configuraciones globales y temas visuales
-│   │   ├── models/              # Modelos de datos (telemetria, eventos, geocercas)
-│   │   ├── providers/           # Controladores de estado (Provider / ChangeNotifier)
-│   │   ├── routes/              # Navegacion y compuertas de acceso
-│   │   ├── screens/             # Vistas de autenticacion, monitoreo, cuidador y alertas
-│   │   ├── services/            # Logica de sensores, detector de caidas, MQTT y nube
-│   │   ├── utils/               # Operaciones vectoriales y trigonometria
-│   │   └── widgets/             # Componentes visuales reutilizables (mapa, graficas, SOS)
-│   ├── test/                    # Suite de pruebas unitarias automatizadas
-│   └── tool/                    # Herramientas de smoke test para el broker MQTT
-├── backend/                     # Reglas de seguridad y configuracion de base de datos
-├── esp32_firmware/              # Firmware C++ para microcontrolador ESP32
-│   ├── include/                 # Cabeceras y definicion de contratos
-│   └── src/                     # Implementacion de sensores MPU6050, NEO-6M y MQTT
-└── documentation/               # Documentacion tecnica detallada
-    ├── architecture/            # Analisis tecnologico y arquitectura del sistema
-    ├── hardware/                # Esquemas y conexiones para hardware embebido
-    ├── technical_manual/        # Guias tecnicas de sensores, MQTT y Firebase
-    ├── testing/                 # Protocolos de prueba de nodos y sistema
-    └── user_manual/             # Manual ilustrado de operacion para usuarios
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Persona as Persona Monitoreada
+    participant Nodo as Nodo Sensor (Flutter)
+    participant Broker as Broker MQTT (HiveMQ TLS)
+    participant CuidadorApp as App del Cuidador
+    actor Cuidador as Familiar / Cuidador
+
+    Note over Persona,Cuidador: Fase 1: Vinculacion Inicial
+    Persona->>Nodo: Presiona "Vincular a Familiar"
+    Nodo-->>Persona: Despliega PIN: 749201
+    Cuidador->>CuidadorApp: Introduce PIN: 749201
+    CuidadorApp->>Broker: PUBLISH pair/749201/request
+    Broker->>Nodo: Entrega solicitud de enlace
+    Nodo->>Persona: Muestra dialogo de consentimiento
+    Persona->>Nodo: Presiona "Aceptar"
+    Nodo->>Broker: PUBLISH pair/749201/response (accepted: true)
+    Broker->>CuidadorApp: Enlace completado exitosamente
+
+    Note over Persona,Cuidador: Fase 2: Incidente de Emergencia (SOS o Caida)
+    alt Deteccion de Caida
+        Nodo->>Nodo: Deteccion cinematica (Impacto 3.58g + Quietud)
+        Nodo->>Persona: Dialogo pre-alarma 15 s (Sin respuesta)
+    else Boton SOS Manual
+        Persona->>Nodo: Mantiene pulsado SOS por 1 segundo
+    end
+
+    Nodo->>Broker: PUBLISH devices/{id}/events (QoS 1, Lat/Lng)
+    Broker-->>Nodo: PUBACK (Confirmacion de recepcion)
+    Broker->>CuidadorApp: PUBLISH devices/{id}/events (QoS 1)
+    CuidadorApp->>Cuidador: Dispara Sirena Acustica + Mapa de Rescate
+    Cuidador->>CuidadorApp: Presiona "Atendido - Voy en Camino"
+    CuidadorApp->>Broker: PUBLISH devices/{id}/cmd (ack)
+    Broker->>Nodo: Entrega confirmacion
+    Nodo->>Persona: Muestra: "Tu familiar vio tu alerta y va en camino"
 ```
 
 ---
 
-## 8. Licencia
+## 8. Estructura del Repositorio
 
-Este proyecto se distribuye como software de codigo abierto para fines de investigacion, desarrollo y fortalecimiento de sistemas comunitarios de teleasistencia.
+```text
+smartcare_geotracker/
+├── mobile_app/                  # Aplicacion multiplataforma Flutter
+│   ├── android/                 # Configuracion nativa de Android, permisos y servicios en background
+│   ├── assets/                  # Recursos de sonido (sirena, alertas) e iconos
+│   ├── config/                  # Plantillas de configuracion de entorno (env.example.json)
+│   ├── lib/                     # Codigo fuente Dart
+│   │   ├── core/                # Configuraciones globales y estilos tematicos
+│   │   ├── models/              # Modelos de datos (telemetria, eventos, geocercas, estado)
+│   │   ├── providers/           # Controladores de estado reactivos (Provider / ChangeNotifier)
+│   │   ├── routes/              # Compuertas de sesion y navegacion
+│   │   ├── screens/             # Vistas de usuario (monitoreado, cuidador, mapa, laboratorio)
+│   │   ├── services/            # Modulos de acelerometria, GNSS, MQTT, Firestore y geocercas
+│   │   ├── utils/               # Operaciones matematicas vectoriales y trigonometria esferica
+│   │   └── widgets/             # Componentes visuales (mapa interactivo, graficas, boton SOS)
+│   ├── test/                    # Suite de pruebas unitarias automatizadas (26 pruebas)
+│   └── tool/                    # Scripts de verificacion telemétrica (mqtt_smoke_test.dart)
+├── backend/                     # Reglas de seguridad y esquemas de base de datos Firestore
+├── esp32_firmware/              # Firmware C++ para microcontrolador ESP32 (NEO-6M y MPU6050)
+└── documentation/               # Documentacion tecnica, manuales y articulos de investigacion
+```
+
+---
+
+## 9. Licencia
+
+Este proyecto se distribuye bajo los terminos de la licencia de codigo abierto para fines de investigacion cientifica, desarrollo tecnologico y teleasistencia comunitaria.
