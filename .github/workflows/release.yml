@@ -50,23 +50,30 @@ jobs:
           flutter test
 
       - name: Build Android APK (Release)
+        id: build_apk
         run: |
           cd mobile_app
-          flutter build apk --release --verbose > ../build.log 2>&1 || (
-            echo "::error::Build failed"
-            echo "### Flutter Build Log (Last 100 lines)" >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
-            tail -n 100 ../build.log >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
+          if ! flutter build apk --release --verbose > ../build.log 2>&1; then
+            echo "build_failed=true" >> $GITHUB_OUTPUT
+            echo "error_log<<EOF" >> $GITHUB_OUTPUT
+            tail -n 120 ../build.log >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
             exit 1
-          )
+          fi
 
-      - name: Upload Build Log Artifact (on failure)
+      - name: Publish Diagnostics on Failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: softprops/action-gh-release@v2
         with:
-          name: build-log
-          path: build.log
+          tag_name: ${{ github.event.inputs.tag_name || github.ref_name }}
+          name: Build Failed - Diagnostic Log
+          body: |
+            ### Build Failed Logs:
+            ```text
+            ${{ steps.build_apk.outputs.error_log }}
+            ```
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Prepare APK Asset
         run: |
